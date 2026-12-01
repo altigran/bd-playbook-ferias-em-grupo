@@ -42,7 +42,7 @@ a{color:#1d4ed8}
 details.tente{background:#f0fdf4;border:1px solid #86efac;border-left:6px solid #16a34a;border-radius:10px;padding:10px 16px;margin:16px 0}
 details.tente>summary{cursor:pointer;font-weight:700;color:#166534;list-style:none}
 details.tente>summary::before{content:"✏️ ";}
-details.tente>summary::after{content:"  (clica para ver a resposta depois de tentar)";font-weight:400;color:#4d7c0f;font-size:.85rem}
+details.tente>summary::after{content:"  (clica para ver a resposta)";font-weight:400;color:#4d7c0f;font-size:.85rem}
 details.tente[open]>summary::after{content:""}
 details.tente .q{margin:8px 0;font-weight:600}
 details.tente .a{border-top:1px dashed #86efac;margin-top:8px;padding-top:6px}

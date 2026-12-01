@@ -4,7 +4,7 @@ Playbook de revisão da Unidade IV de Bancos de Dados I (IComp/UFAM): um exercí
 
 **Página:** https://altigran.github.io/bd-playbook-ferias-em-grupo/
 
-O percurso: requisitos → esquema ER → esquema EER → esquema relacional (mapeamento em 8 passos) → SQL. Cada etapa traz a caixa "Revisando: Aula X", com os links do vídeo e dos slides, e blocos "tenta antes de virar".
+O percurso: requisitos → esquema ER → esquema EER → esquema relacional (mapeamento em 8 passos) → SQL. Cada etapa traz a caixa "Revisando: Aula X", com os links do vídeo e dos slides, e blocos "tenta antes".
 
 ## Conteúdo do repositório
 

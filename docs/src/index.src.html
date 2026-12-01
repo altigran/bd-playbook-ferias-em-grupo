@@ -21,7 +21,7 @@
 
 <section class="sec fim" id="s0"><div class="head"><div class="n">?</div><h2>Como usar este playbook</h2></div><div class="body">
 <p>O playbook percorre um único exemplo, do enunciado ao SQL, na ordem em que o projeto de um banco de dados é feito. Cada etapa aponta para a aula em que o conceito foi visto. A ideia é ler uma etapa, tentar a resposta e só depois conferir.</p>
-<div class="chips"><span class="chip k-rev">Revisando: Aula X — resumo do conceito e links do vídeo e dos slides</span><span class="chip k-fis">Tenta antes de virar — pergunta com resposta recolhida</span><span class="chip k-log">Lacuna semântica — o que o esquema não consegue expressar</span><span class="chip k-eer">E se fosse…? — variações do caso</span></div>
+<div class="chips"><span class="chip k-rev">Revisando: Aula X — resumo do conceito e links do vídeo e dos slides</span><span class="chip k-fis">Tenta antes — pergunta com a resposta recolhida</span><span class="chip k-log">Lacuna semântica — o que o esquema não consegue expressar</span><span class="chip k-eer">E se fosse…? — variações do caso</span></div>
 <p>Os diagramas usam a notação do curso. Clicar em qualquer figura abre a imagem ampliada. Nos esquemas relacionais, a chave primária aparece sublinhada, a chave estrangeira em itálico com a seta para a relação referenciada, e as colunas que acabaram de entrar naquele passo ficam com fundo verde.</p>
 </div></section>
 
@@ -46,7 +46,7 @@
 <li><b>R13 · Acertos de contas.</b> Quando um participante (o devedor) paga a outro (o credor) para quitar o que deve em uma viagem, o acerto é registrado com valor e data.</li>
 </ol>
 
-<details class="tente"><summary>Tenta antes de virar: quais são as entidades?</summary>
+<details class="tente"><summary>Tenta antes: quais são as entidades?</summary>
 <div class="q">Sublinha os substantivos dos requisitos e separa os que parecem ter existência própria e propriedades. Quais viram tipos de entidade?</div>
 <div class="a"><p>Seis tipos de entidade regulares ou fracos: <code>PARTICIPANTE</code>, <code>VIAGEM</code>, <code>DESTINO</code>, <code>ORCAMENTO</code>, <code>ATIVIDADE</code> e <code>DESPESA</code>. Os outros substantivos têm outro destino: telefone, perfil e peso são atributos; convite, participação, organização, pagamento, divisão e acerto são relacionamentos; hospedagem, transporte e alimentação, motorista e menor são subclasses (seção 4). Nem todo substantivo vira entidade.</p></div></details>
 </div></section>
@@ -64,7 +64,7 @@
 <li><code>telefone</code>: atributo multivalorado (elipse dupla). Um participante pode ter vários.</li>
 <li><code>perfil_social</code>: atributo ao mesmo tempo multivalorado e composto. Cada valor é um par (<code>rede</code>, <code>usuario</code>).</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: classificar os atributos</summary>
+<details class="tente"><summary>Tenta antes: classificar os atributos</summary>
 <div class="q">Os requisitos R1 e R2 citam nome completo, e-mail, data de nascimento, idade, telefones e perfis sociais. Quais são compostos, derivados ou multivalorados? Algum deles poderia virar uma entidade?</div>
 <div class="a"><p>Composto: nome completo. Derivado: idade. Multivalorados: telefones e perfis sociais, sendo o perfil também composto (rede e usuário). Simples: e-mail e data de nascimento. O perfil social poderia ser uma entidade, já que é "mais que um nome". Voltamos a isso nas seções 3 e 4.4.</p></div></details>
 
@@ -77,7 +77,7 @@
 <li><code>ORGANIZA</code> é um segundo relacionamento M:N entre as mesmas entidades, com participação total de <code>VIAGEM</code> (pelo menos um organizador, R7).</li>
 <li><code>CONVIDA</code> liga <code>PARTICIPANTE</code> a ele mesmo, com os papéis <i>convidante</i> (1) e <i>convidado</i> (N). Um convidante convida vários, e cada participante tem no máximo um convidante. Os dois lados têm participação parcial: nem todo participante convida, e nem todo participante foi convidado.</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: organizador é subclasse?</summary>
+<details class="tente"><summary>Tenta antes: organizador é subclasse?</summary>
 <div class="q">O requisito R7 diz que cada viagem tem organizadores. Por que <code>ORGANIZADOR</code> não é uma subclasse de <code>PARTICIPANTE</code>?</div>
 <div class="a"><p>Ser organizador depende da viagem: a mesma pessoa organiza uma viagem e apenas participa de outra. Como subclasse, a pessoa seria organizadora em todas as viagens. Por isso o papel é um relacionamento entre <code>PARTICIPANTE</code> e <code>VIAGEM</code>.</p></div></details>
 <div class="note lac"><b class="t">Lacuna semântica</b>R7 diz que o organizador é um dos <i>participantes da viagem</i>. O desenho só liga participantes a viagens por <code>ORGANIZA</code> e por <code>PARTICIPA</code>, sem dizer que o primeiro está contido no segundo. Essa regra volta na seção 6.</div>
@@ -90,7 +90,7 @@
 <li><code>ATIVIDADE</code> é <b>entidade fraca</b>: não tem chave própria. A <code>ordem</code> é só a <b>chave parcial</b> (sublinhado tracejado) e a atividade é identificada por (viagem, ordem). O retângulo e o losango duplos, mais a linha dupla, marcam a entidade fraca e o relacionamento identificador <code>PROGRAMA</code>.</li>
 <li>Viagem e destino também têm <code>perfil_social</code>, o mesmo atributo multivalorado composto do participante.</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: por que ATIVIDADE é fraca?</summary>
+<details class="tente"><summary>Tenta antes: por que ATIVIDADE é fraca?</summary>
 <div class="q">Por que <code>ATIVIDADE</code> é entidade fraca e <code>DESPESA</code> não é?</div>
 <div class="a"><p>A numeração das atividades recomeça em cada viagem (R9): a atividade 2 só é identificada junto com a viagem. Já a despesa tem <code>id_despesa</code>, que a identifica sozinha. A despesa depende da viagem para existir, mas não precisa dela para ser identificada.</p></div></details>
 
@@ -101,7 +101,7 @@
 <li><code>DIVIDE_COM</code> é M:N: uma despesa é dividida entre vários participantes, e um participante divide várias despesas. O atributo <code>valor_devido</code> pertence ao relacionamento.</li>
 <li><code>INCLUI</code> é 1:N com participação total da despesa: toda despesa pertence a uma viagem.</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: onde fica o valor devido?</summary>
+<details class="tente"><summary>Tenta antes: onde fica o valor devido?</summary>
 <div class="q">Por que <code>valor_devido</code> não é atributo de <code>DESPESA</code> nem de <code>PARTICIPANTE</code>?</div>
 <div class="a"><p>O valor depende dos dois ao mesmo tempo: quanto <i>aquele participante</i> deve <i>naquela despesa</i>. Em <code>DESPESA</code> teria um valor só para todos, e em <code>PARTICIPANTE</code> teria um valor só para todas as despesas. É propriedade do par, logo do relacionamento.</p></div></details>
 
@@ -110,7 +110,7 @@
 {{fig:fig-acerto|Figura 5. ACERTO: relacionamento ternário entre dois papéis de PARTICIPANTE (devedor e credor) e VIAGEM (requisito R13).}}
 <p><code>ACERTO</code> liga três participações: o participante que deve, o participante que recebe e a viagem. Os rótulos <b>M</b>, <b>N</b> e <b>P</b> indicam "muitos" nos três lados: um participante acerta com vários credores, recebe de vários devedores, e o mesmo par se acerta em várias viagens. O Elmasri &amp; Navathe usam letras diferentes para indicar que os três números de "muitos" são independentes. Nas Aulas 20 e 21 só vimos 1, N e M, mas aqui nenhum lado é 1, e uma terceira letra evita repetir M ou N.</p>
 {{fig:fig-binarios|Figura 6. A versão com binários: ACERTA_EM e DEVE_A, que perde a ligação entre o valor e a viagem.}}
-<details class="tente"><summary>Tenta antes de virar: ternário ou binários?</summary>
+<details class="tente"><summary>Tenta antes: ternário ou binários?</summary>
 <div class="q">Ana pagou R$ 50 a Bia na viagem a Noronha e R$ 80 a Bia na viagem a Jericoacoara. Com <code>DEVE_A</code> e <code>ACERTA_EM</code> (Figura 6), o que o esquema consegue registrar? E com <code>ACERTO</code>?</div>
 <div class="a"><p>Com binários, <code>DEVE_A</code> guarda que Ana pagou a Bia e <code>ACERTA_EM</code> guarda que Ana e Bia acertaram contas em Noronha e em Jericoacoara, mas nada liga <i>qual valor</i> a <i>qual viagem</i>. Com o ternário, cada tripla (Ana, Bia, Noronha) e (Ana, Bia, Jericoacoara) tem o seu valor e a sua data.</p></div></details>
 <div class="note inf"><b class="t">Notação alternativa: (mín,máx)</b>A Aula 20 mostra também a notação <b>(mín,máx)</b>, escrita ao lado de cada entidade. Ela diz a mesma coisa que linha simples ou dupla combinada com 1 ou N. Participação parcial com N é (0,n), total com N é (1,n), parcial com 1 é (0,1) e total com 1 é (1,1). O playbook usa a notação 1, N e M com linhas simples e duplas e não mistura as duas no mesmo diagrama.
@@ -123,7 +123,7 @@
 <h3>3.1 Entidade ou atributo? O caso do destino</h3>
 {{fig:fig-destino-atributo|Figura 8. A alternativa descartada: destino como atributo de VIAGEM.}}
 <p>Com <code>destino</code> como atributo, cada viagem guarda o texto do destino. Dois problemas aparecem: "Lisboa", "lisboa" e "Lisbon" viram destinos diferentes, e o país, a moeda e os perfis sociais do destino teriam de ser repetidos em cada viagem que vai a Lisboa. <code>DESTINO</code> satisfaz as condições da diretriz: tem atributos além do nome (país, moeda, perfil social) e tem participação múltipla (muitas viagens vão ao mesmo destino). Por isso é entidade, como na Figura 3.</p>
-<details class="tente"><summary>Tenta antes de virar: e o telefone?</summary>
+<details class="tente"><summary>Tenta antes: e o telefone?</summary>
 <div class="q">Pela mesma diretriz, o <code>telefone</code> do participante deveria ser uma entidade? E o <code>perfil_social</code>?</div>
 <div class="a"><p>O telefone é só um número, sem atributos próprios e sem relacionamentos, então fica como atributo multivalorado. O perfil social é mais discutível: tem dois componentes e a mesma estrutura aparece em três entidades. Mantemos como atributo multivalorado composto, que cobre o conteúdo das Aulas 20 e 22, e mostramos a alternativa com entidade na seção 4.4.</p></div></details>
 
@@ -150,7 +150,7 @@
 <li><b>Total</b> (linha dupla da superclasse ao círculo): toda despesa é de algum tipo. <b>Disjunta</b> (círculo <b>d</b>): nenhuma despesa é de dois tipos ao mesmo tempo.</li>
 <li><b>Atributo definidor:</b> <code>tipo_despesa</code> aparece junto da linha, e cada subclasse traz o predicado ('hospedagem', 'transporte', 'alimentacao'). O símbolo em U nas linhas das subclasses indica "é subconjunto de".</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: total e disjunta</summary>
+<details class="tente"><summary>Tenta antes: total e disjunta</summary>
 <div class="q">Reescreve o requisito R11 em duas frases curtas, uma para cada restrição da especialização.</div>
 <div class="a"><p>"Toda despesa é de algum dos três tipos" (total). "Nenhuma despesa é de mais de um tipo" (disjunta).</p></div></details>
 
@@ -161,7 +161,7 @@
 <li>Não há atributo definidor: a pertinência a cada subclasse é decidida pelo usuário, e a hierarquia é <b>definida pelo usuário</b>.</li>
 <li><code>RESPONSAVEL_POR</code> é um <b>relacionamento específico</b> da subclasse <code>MENOR</code>: só os menores têm responsável.</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: relacionamento da subclasse</summary>
+<details class="tente"><summary>Tenta antes: relacionamento da subclasse</summary>
 <div class="q">Por que <code>RESPONSAVEL_POR</code> liga <code>MENOR</code> a <code>PARTICIPANTE</code>, e não <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code>?</div>
 <div class="a"><p>Ligar <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code> permitiria que qualquer adulto tivesse um responsável. Ligando <code>MENOR</code>, o desenho já diz que só menores têm responsável.</p></div></details>
 
@@ -222,7 +222,7 @@ DESPESA: !*id_despesa, !descricao, !valor, !data
 <rels>
 ATIVIDADE: !*+id_viagem>VIAGEM, !*ordem, !titulo, !local, !data_hora
 </rels>
-<details class="tente"><summary>Tenta antes de virar: chave da entidade fraca</summary>
+<details class="tente"><summary>Tenta antes: chave da entidade fraca</summary>
 <div class="q">Por que a chave primária de <code>ATIVIDADE</code> não é só <code>ordem</code>?</div>
 <div class="a"><p>A ordem 1 existe em todas as viagens, então <code>ordem</code> sozinha se repetiria. Com <code>id_viagem</code>, cada par (viagem, ordem) aparece uma única vez.</p></div></details>
 
@@ -248,7 +248,7 @@ PARTICIPA: !*+id_participante>PARTICIPANTE, !*+id_viagem>VIAGEM, !peso
 ORGANIZA: !*+id_participante>PARTICIPANTE, !*+id_viagem>VIAGEM
 DIVIDE_COM: !*+id_despesa>DESPESA, !*+id_participante>PARTICIPANTE, !valor_devido
 </rels>
-<details class="tente"><summary>Tenta antes de virar: chave de PARTICIPA</summary>
+<details class="tente"><summary>Tenta antes: chave de PARTICIPA</summary>
 <div class="q">Qual é a chave primária de <code>PARTICIPA</code> e por que <code>peso</code> não faz parte dela?</div>
 <div class="a"><p>A chave é (<code>id_participante</code>, <code>id_viagem</code>): cada participante aparece uma vez em cada viagem. O <code>peso</code> descreve esse par, não ajuda a identificá-lo.</p></div></details>
 
@@ -268,7 +268,7 @@ DESTINO_PERFIL_SOCIAL: !*+id_destino>DESTINO, !*rede, !*usuario
 ACERTO: !*+id_devedor>PARTICIPANTE, !*+id_credor>PARTICIPANTE, !*+id_viagem>VIAGEM, !valor, !data
 </rels>
 <div class="note dir"><b class="t">Um acerto por trio</b>Como a chave são as três chaves estrangeiras, só cabe um acerto para cada trio (devedor, credor, viagem). Para registrar pagamentos parciais, seria preciso acrescentar à chave a <code>data</code> ou uma sequência.</div>
-<details class="tente"><summary>Tenta antes de virar: os dois papéis</summary>
+<details class="tente"><summary>Tenta antes: os dois papéis</summary>
 <div class="q">Por que <code>ACERTO</code> tem duas colunas diferentes apontando para <code>PARTICIPANTE</code>?</div>
 <div class="a"><p>Cada coluna guarda um papel: quem deve e quem recebe. O mesmo participante aparece ora como devedor, ora como credor, e a chave primária precisa distinguir os dois lados.</p></div></details>
 
@@ -334,7 +334,7 @@ ACERTO: *+id_devedor>PARTICIPANTE, *+id_credor>PARTICIPANTE, *+id_viagem>VIAGEM,
 <li><b>Toda viagem tem pelo menos um participante e um organizador (R6 e R7).</b> A participação total de <code>VIAGEM</code> não se expressa com chave estrangeira.</li>
 <li><b>Ninguém é motorista e menor ao mesmo tempo (R12).</b> É a restrição de disjunção, em vermelho no passo 8.</li>
 </ul>
-<details class="tente"><summary>Tenta antes de virar: fechar uma lacuna</summary>
+<details class="tente"><summary>Tenta antes: fechar uma lacuna</summary>
 <div class="q">As duas primeiras lacunas têm uma saída no projeto físico, usando só chaves. Qual?</div>
 <div class="a"><p>Uma chave estrangeira <b>composta</b>. Em vez de duas chaves estrangeiras separadas, <code>ORGANIZA(id_participante, id_viagem)</code> referencia o par em <code>PARTICIPA(id_participante, id_viagem)</code>: só organiza a viagem quem participa dela. O mesmo vale para a despesa, com <code>(id_pagador, id_viagem)</code> referenciando <code>PARTICIPA</code>. O código está na seção 7. As outras duas lacunas continuam exigindo gatilho, restrição de verificação ou consulta.</p></div></details>
 </div></section>
