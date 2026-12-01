@@ -180,6 +180,13 @@
 {{fig:fig-categoria|Figura 12. Categoria (união): PROPRIETARIO é um PARTICIPANTE, um DESTINO ou uma VIAGEM, e tem perfis sociais.}}
 <p>Uma <b>categoria</b> (círculo <b>U</b>) é uma subclasse com mais de uma superclasse, em que cada instância vem de <i>uma só</i> delas. Um perfil social pertence a um participante <i>ou</i> a um destino <i>ou</i> a uma viagem, nunca a mais de um. A categoria <code>PROPRIETARIO</code> reúne os três, e <code>PERFIL_SOCIAL</code> passa a ser entidade ligada a ela. A linha dupla até <code>PROPRIETARIO</code> indica categoria total: todo participante, destino e viagem que tenha perfil é um proprietário.</p>
 <p>Nos requisitos adotamos o atributo multivalorado composto (seções 2 e 6). A categoria é a alternativa mais fiel à semântica, e o mapeamento de categorias não faz parte da Aula 22. Aqui ela entra somente como conceito.</p>
+<h3>4.5 O esquema EER completo</h3>
+<p>A Figura 13 reúne tudo o que foi construído nas figuras anteriores em um único esquema EER: os seis tipos de entidade, as duas hierarquias, os relacionamentos binários, o auto-relacionamento <code>CONVIDA</code> e o ternário <code>ACERTO</code>, com todos os atributos. É o esquema que o mapeamento da seção 6 transforma em relações. O diagrama é grande: clicar na figura abre o tamanho real, e <a href="img/fig-completo.svg" target="_blank" rel="noopener">esta ligação</a> abre o SVG em outra aba.</p>
+{{fig:fig-completo|Figura 13. O esquema EER completo de "Férias em grupo", com os atributos, as restrições de participação e de cardinalidade e as duas hierarquias.}}
+<details class="tente"><summary>Tenta antes: conferir o esquema completo</summary>
+<div class="q">Percorre os requisitos R1 a R13 e marca, no esquema completo, o símbolo que cada um produziu. Sobrou algum símbolo sem requisito, ou algum requisito sem símbolo?</div>
+<div class="a"><p>Cada requisito aparece na tabela da seção 5, com a figura em que foi construído. Em um esquema bem conferido, nenhum requisito fica sem símbolo e nenhum símbolo fica sem requisito. Um símbolo sem requisito indica algo inventado, e um requisito sem símbolo indica algo esquecido.</p></div></details>
+
 <div class="note inf"><b class="t">O que o EER acrescentou ao ER</b>Superclasses e subclasses com herança, atributos e relacionamentos específicos, restrições de disjunção e de participação, hierarquias definidas por atributo e categorias. Os tipos de entidade, atributos e relacionamentos da seção 2 continuam valendo.</div>
 </div></section>
 
@@ -200,6 +207,7 @@
 <tr><td>R11 Tipos de despesa</td><td>Especialização total e disjunta, definida pelo atributo <code>tipo_despesa</code></td><td>9</td></tr>
 <tr><td>R12 Papéis especiais</td><td>Especialização parcial e disjunta (<code>MOTORISTA</code>, <code>MENOR</code>) e relacionamento específico <code>RESPONSAVEL_POR</code></td><td>10</td></tr>
 <tr><td>R13 Acertos</td><td>Relacionamento ternário <code>ACERTO</code> com papéis devedor e credor</td><td>5, 6</td></tr>
+<tr><td>Todos</td><td>Esquema EER completo, com todos os atributos e restrições</td><td>13</td></tr>
 </table></div>
 </div></section>
 
