@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias em grupo: do enunciado ao esquema relacional — Playbook de BD</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="hero"><div class="in">
+  <h1>Férias em grupo: do enunciado ao esquema relacional</h1>
+  <p>Playbook de revisão da Unidade IV — um exercício de modelagem resolvido do começo ao fim.</p>
+  <p class="meta">Bancos de Dados I · IComp/UFAM · Notação de Elmasri &amp; Navathe, a mesma das Aulas 19 a 22</p>
+  <div class="phases"><span>1 · Requisitos</span><span>2 · Esquema ER</span><span>3 · Esquema EER</span><span>4 · Esquema relacional</span><span>5 · SQL</span></div>
+</div></header>
+<nav class="top"><div class="in">
+  <a href="#s1">1 Requisitos</a><a href="#s2">2 Esquema ER</a><a href="#s3">3 Diretrizes</a><a href="#s4">4 Esquema EER</a><a href="#s5">5 Rastreabilidade</a><a href="#s6">6 Esquema relacional</a><a href="#s7">7 SQL</a><a href="#s8">8 Conferência</a>
+</div></nav>
+<main>
+
+<section class="sec fim" id="s0"><div class="head"><div class="n">?</div><h2>Como usar este playbook</h2></div><div class="body">
+<p>O playbook percorre um único exemplo, do enunciado ao SQL, na ordem em que o projeto de um banco de dados é feito. Cada etapa aponta para a aula em que o conceito foi visto. A ideia é ler uma etapa, tentar a resposta e só depois conferir.</p>
+<div class="chips"><span class="chip k-rev">Revisando: Aula X — resumo do conceito e links do vídeo e dos slides</span><span class="chip k-fis">Tenta antes de virar — pergunta com resposta recolhida</span><span class="chip k-log">Lacuna semântica — o que o esquema não consegue expressar</span><span class="chip k-eer">E se fosse…? — variações do caso</span></div>
+<p>Os diagramas usam a notação do curso. Clicar em qualquer figura abre a imagem ampliada. Nos esquemas relacionais, a chave primária aparece sublinhada, a chave estrangeira em itálico com a seta para a relação referenciada, e as colunas que acabaram de entrar naquele passo ficam com fundo verde.</p>
+</div></section>
+
+<section class="sec req" id="s1"><div class="head"><div class="n">1</div><h2>Requisitos e fases do projeto</h2></div><div class="body">
+<rev aulas="19">O projeto de um banco de dados tem fases: <b>análise de requisitos</b>, <b>projeto conceitual</b>, <b>projeto lógico</b> e <b>projeto físico</b>. O esquema conceitual (ER ou EER) é independente de SGBD e descreve a semântica dos dados; o esquema lógico é específico de um modelo de dados, aqui o relacional; o esquema físico, de um SGBD. <i>Modelo</i> é o formalismo usado; <i>esquema</i> é o que se produz com ele. Entre o conceitual e o lógico há a <b>lacuna semântica</b>: nem tudo que o esquema conceitual diz cabe no esquema lógico.</rev>
+
+<h3>O mini-mundo</h3>
+<p>Um aplicativo ajuda grupos de amigos a organizar viagens e a dividir os gastos. O banco de dados do aplicativo deve guardar o seguinte.</p>
+<ol>
+<li><b>R1 · Participantes.</b> Cada participante tem identificador, nome completo (nome e sobrenome), e-mail e data de nascimento. Pode ter vários telefones. A idade aparece nas telas, mas é calculada a partir da data de nascimento.</li>
+<li><b>R2 · Redes sociais.</b> Participantes, viagens e destinos podem ter perfis em redes sociais (o Instagram da viagem ou do destino, por exemplo). Cada perfil tem a rede e o nome de usuário, e um mesmo participante, viagem ou destino pode ter vários.</li>
+<li><b>R3 · Convites.</b> Um participante entra no aplicativo convidado por outro participante. Cada participante é convidado por, no máximo, um outro.</li>
+<li><b>R4 · Destinos.</b> Cada destino tem identificador, cidade, país e moeda. Um mesmo destino pode receber várias viagens.</li>
+<li><b>R5 · Viagens.</b> Cada viagem tem identificador, título, data de início e data de fim, e vai para um destino.</li>
+<li><b>R6 · Participação.</b> Cada viagem tem pelo menos um participante, e um participante pode estar em várias viagens. Em cada viagem, o participante tem um <i>peso</i>, que define sua cota na divisão das despesas (1 para adulto, 0,5 para criança, por exemplo).</li>
+<li><b>R7 · Organização.</b> Cada viagem tem pelo menos um organizador, que é um dos participantes. Um participante pode organizar várias viagens.</li>
+<li><b>R8 · Orçamento.</b> Uma viagem pode ter um orçamento, com valor limite e data de definição. Cada orçamento pertence a uma única viagem.</li>
+<li><b>R9 · Roteiro.</b> O roteiro de uma viagem é uma sequência numerada de atividades (1, 2, 3…), cada uma com título, local e data e hora. A numeração recomeça em cada viagem, e uma atividade não existe fora da sua viagem.</li>
+<li><b>R10 · Despesas.</b> Cada despesa tem identificador, descrição, valor e data, pertence a uma viagem e foi paga por um participante. O valor é dividido entre vários participantes, e o valor devido por cada um é registrado.</li>
+<li><b>R11 · Tipos de despesa.</b> Toda despesa é de exatamente um destes tipos: <i>hospedagem</i> (diárias e estabelecimento), <i>transporte</i> (meio, trecho de origem e trecho de destino) ou <i>alimentação</i> (refeição).</li>
+<li><b>R12 · Papéis especiais.</b> Alguns participantes são motoristas (CNH e tipo da CNH). Alguns são menores de idade (autorização e responsável, que é outro participante). Ninguém é motorista e menor ao mesmo tempo, e a maioria dos participantes não é nenhum dos dois.</li>
+<li><b>R13 · Acertos de contas.</b> Quando um participante (o devedor) paga a outro (o credor) para quitar o que deve em uma viagem, o acerto é registrado com valor e data.</li>
+</ol>
+
+<details class="tente"><summary>Tenta antes de virar: quais são as entidades?</summary>
+<div class="q">Sublinha os substantivos dos requisitos e separa os que parecem ter existência própria e propriedades. Quais viram tipos de entidade?</div>
+<div class="a"><p>Seis tipos de entidade regulares ou fracos: <code>PARTICIPANTE</code>, <code>VIAGEM</code>, <code>DESTINO</code>, <code>ORCAMENTO</code>, <code>ATIVIDADE</code> e <code>DESPESA</code>. Os outros substantivos têm outro destino: telefone, perfil e peso são atributos; convite, participação, organização, pagamento, divisão e acerto são relacionamentos; hospedagem, transporte e alimentação, motorista e menor são subclasses (seção 4). Nem todo substantivo vira entidade.</p></div></details>
+</div></section>
+
+<section class="sec er" id="s2"><div class="head"><div class="n">2</div><h2>Projeto conceitual (1): o esquema ER</h2></div><div class="body">
+
+<h3>2.1 Entidades e atributos</h3>
+<rev aulas="20">Um <b>tipo de entidade</b> é um retângulo e descreve um conjunto de entidades com os mesmos atributos. Os <b>atributos</b> ficam em elipses ligadas ao tipo de entidade. A <b>chave</b> aparece sublinhada. Atributos <b>compostos</b> se ligam aos componentes, <b>multivalorados</b> usam elipse dupla e <b>derivados</b> usam elipse tracejada.</rev>
+{{fig:fig-participante|Figura 1. PARTICIPANTE e seus atributos (requisitos R1 e R2).}}
+<ul>
+<li><code>id_participante</code>: atributo chave, identifica cada participante.</li>
+<li><code>nome_completo</code>: atributo composto, formado por <code>nome</code> e <code>sobrenome</code>.</li>
+<li><code>email</code> e <code>data_nasc</code>: atributos simples.</li>
+<li><code>idade</code>: atributo derivado (tracejado). Calcula-se a partir de <code>data_nasc</code> e não é armazenado.</li>
+<li><code>telefone</code>: atributo multivalorado (elipse dupla). Um participante pode ter vários.</li>
+<li><code>perfil_social</code>: atributo ao mesmo tempo multivalorado e composto. Cada valor é um par (<code>rede</code>, <code>usuario</code>).</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: classificar os atributos</summary>
+<div class="q">Os requisitos R1 e R2 citam nome completo, e-mail, data de nascimento, idade, telefones e perfis sociais. Quais são compostos, derivados ou multivalorados? Algum deles poderia virar uma entidade?</div>
+<div class="a"><p>Composto: nome completo. Derivado: idade. Multivalorados: telefones e perfis sociais, sendo o perfil também composto (rede e usuário). Simples: e-mail e data de nascimento. O perfil social poderia ser uma entidade, já que é "mais que um nome". Voltamos a isso nas seções 3 e 4.4.</p></div></details>
+
+<h3>2.2 Relacionamentos entre participantes e viagens</h3>
+<rev aulas="20">Um <b>tipo de relacionamento</b> é um losango ligado às entidades participantes. As restrições são de <b>participação</b> (linha dupla = total, linha simples = parcial) e de <b>cardinalidade</b> (1:N, M:N). Um relacionamento pode ter <b>atributos</b>, e um <b>auto-relacionamento</b> usa <b>papéis</b> para distinguir os lados.</rev>
+{{fig:fig-part-viagem|Figura 2. PARTICIPA e ORGANIZA (M:N) entre PARTICIPANTE e VIAGEM, e o auto-relacionamento CONVIDA (requisitos R3, R6 e R7).}}
+<ul>
+<li><code>PARTICIPA</code> é M:N: um participante está em várias viagens e uma viagem tem vários participantes. A linha dupla do lado de <code>VIAGEM</code> diz que toda viagem tem pelo menos um participante (participação total, R6). A linha simples do lado de <code>PARTICIPANTE</code> permite um participante sem viagem (participação parcial).</li>
+<li><code>peso</code> é atributo do relacionamento: depende do par (participante, viagem), pois o mesmo participante pode ter pesos diferentes em viagens diferentes.</li>
+<li><code>ORGANIZA</code> é um segundo relacionamento M:N entre as mesmas entidades, com participação total de <code>VIAGEM</code> (pelo menos um organizador, R7).</li>
+<li><code>CONVIDA</code> liga <code>PARTICIPANTE</code> a ele mesmo, com os papéis <i>convidante</i> (1) e <i>convidado</i> (N). Um convidante convida vários, e cada participante tem no máximo um convidante. Os dois lados têm participação parcial: nem todo participante convida, e nem todo participante foi convidado.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: organizador é subclasse?</summary>
+<div class="q">O requisito R7 diz que cada viagem tem organizadores. Por que <code>ORGANIZADOR</code> não é uma subclasse de <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Ser organizador depende da viagem: a mesma pessoa organiza uma viagem e apenas participa de outra. Como subclasse, a pessoa seria organizadora em todas as viagens. Por isso o papel é um relacionamento entre <code>PARTICIPANTE</code> e <code>VIAGEM</code>.</p></div></details>
+<div class="note lac"><b class="t">Lacuna semântica</b>R7 diz que o organizador é um dos <i>participantes da viagem</i>. O desenho só liga participantes a viagens por <code>ORGANIZA</code> e por <code>PARTICIPA</code>, sem dizer que o primeiro está contido no segundo. Essa regra volta na seção 6.</div>
+
+<h3>2.3 Destino, orçamento e roteiro</h3>
+{{fig:fig-viagem-destino|Figura 3. VAI_PARA (N:1), POSSUI (1:1) e a entidade fraca ATIVIDADE com o relacionamento identificador PROGRAMA (requisitos R4, R5, R8 e R9).}}
+<ul>
+<li><code>VAI_PARA</code> é N:1: cada viagem vai a um destino, e um destino recebe várias viagens. <code>VIAGEM</code> tem participação total.</li>
+<li><code>POSSUI</code> é 1:1. <code>ORCAMENTO</code> tem participação total (todo orçamento pertence a uma viagem), e <code>VIAGEM</code> tem participação parcial (nem toda viagem tem orçamento).</li>
+<li><code>ATIVIDADE</code> é <b>entidade fraca</b>: não tem chave própria. A <code>ordem</code> é só a <b>chave parcial</b> (sublinhado tracejado) e a atividade é identificada por (viagem, ordem). O retângulo e o losango duplos, mais a linha dupla, marcam a entidade fraca e o relacionamento identificador <code>PROGRAMA</code>.</li>
+<li>Viagem e destino também têm <code>perfil_social</code>, o mesmo atributo multivalorado composto do participante.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: por que ATIVIDADE é fraca?</summary>
+<div class="q">Por que <code>ATIVIDADE</code> é entidade fraca e <code>DESPESA</code> não é?</div>
+<div class="a"><p>A numeração das atividades recomeça em cada viagem (R9): a atividade 2 só é identificada junto com a viagem. Já a despesa tem <code>id_despesa</code>, que a identifica sozinha. A despesa depende da viagem para existir, mas não precisa dela para ser identificada.</p></div></details>
+
+<h3>2.4 Despesas e divisão do valor</h3>
+{{fig:fig-despesa|Figura 4. PAGA (1:N), DIVIDE_COM (M:N com atributo) e INCLUI (1:N) em torno de DESPESA (requisito R10).}}
+<ul>
+<li><code>PAGA</code> é 1:N: cada despesa tem um pagador e um participante paga várias despesas. A despesa tem participação total.</li>
+<li><code>DIVIDE_COM</code> é M:N: uma despesa é dividida entre vários participantes, e um participante divide várias despesas. O atributo <code>valor_devido</code> pertence ao relacionamento.</li>
+<li><code>INCLUI</code> é 1:N com participação total da despesa: toda despesa pertence a uma viagem.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: onde fica o valor devido?</summary>
+<div class="q">Por que <code>valor_devido</code> não é atributo de <code>DESPESA</code> nem de <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>O valor depende dos dois ao mesmo tempo: quanto <i>aquele participante</i> deve <i>naquela despesa</i>. Em <code>DESPESA</code> teria um valor só para todos, e em <code>PARTICIPANTE</code> teria um valor só para todas as despesas. É propriedade do par, logo do relacionamento.</p></div></details>
+
+<h3>2.5 Acerto de contas: um relacionamento ternário</h3>
+<rev aulas="20,21">Um relacionamento pode envolver mais de duas entidades. Um relacionamento ternário <b>não é equivalente</b> a três binários (Aula 20, "Binários vs. Ternários"; Aula 21, "Relacionamentos com grau &gt; 2").</rev>
+{{fig:fig-acerto|Figura 5. ACERTO: relacionamento ternário entre dois papéis de PARTICIPANTE (devedor e credor) e VIAGEM (requisito R13).}}
+<p><code>ACERTO</code> liga três participações: o participante que deve, o participante que recebe e a viagem. Os rótulos <b>M</b>, <b>N</b> e <b>P</b> indicam "muitos" nos três lados: um participante acerta com vários credores, recebe de vários devedores, e o mesmo par se acerta em várias viagens. O Elmasri &amp; Navathe usam letras diferentes para indicar que os três números de "muitos" são independentes. Nas Aulas 20 e 21 só vimos 1, N e M, mas aqui nenhum lado é 1, e uma terceira letra evita repetir M ou N.</p>
+{{fig:fig-binarios|Figura 6. A versão com binários: ACERTA_EM e DEVE_A, que perde a ligação entre o valor e a viagem.}}
+<details class="tente"><summary>Tenta antes de virar: ternário ou binários?</summary>
+<div class="q">Ana pagou R$ 50 a Bia na viagem a Noronha e R$ 80 a Bia na viagem a Jericoacoara. Com <code>DEVE_A</code> e <code>ACERTA_EM</code> (Figura 6), o que o esquema consegue registrar? E com <code>ACERTO</code>?</div>
+<div class="a"><p>Com binários, <code>DEVE_A</code> guarda que Ana pagou a Bia e <code>ACERTA_EM</code> guarda que Ana e Bia acertaram contas em Noronha e em Jericoacoara, mas nada liga <i>qual valor</i> a <i>qual viagem</i>. Com o ternário, cada tripla (Ana, Bia, Noronha) e (Ana, Bia, Jericoacoara) tem o seu valor e a sua data.</p></div></details>
+<div class="note inf"><b class="t">Notação alternativa: (mín,máx)</b>A Aula 20 mostra também a notação <b>(mín,máx)</b>, escrita ao lado de cada entidade. Ela diz a mesma coisa que linha simples ou dupla combinada com 1 ou N. Participação parcial com N é (0,n), total com N é (1,n), parcial com 1 é (0,1) e total com 1 é (1,1). O playbook usa a notação 1, N e M com linhas simples e duplas e não mistura as duas no mesmo diagrama.
+{{fig:fig-minmax|Figura 7. A notação (mín,máx): um participante pode pagar de zero a n despesas, e cada despesa tem exatamente um pagador.}}</div>
+</div></section>
+
+<section class="sec er" id="s3"><div class="head"><div class="n">3</div><h2>Diretrizes de modelagem</h2></div><div class="body">
+<rev aulas="20">Diretrizes da Aula 20: evitar redundâncias; limitar o uso de entidades fracas; não usar uma entidade quando um atributo resolve; relacionamentos com mais de duas entidades são raros. Uma entidade precisa satisfazer pelo menos uma destas condições: é mais que o nome de alguma coisa; tem pelo menos um atributo que não seja chave; tem participação múltipla em relacionamentos 1:N ou M:N.</rev>
+
+<h3>3.1 Entidade ou atributo? O caso do destino</h3>
+{{fig:fig-destino-atributo|Figura 8. A alternativa descartada: destino como atributo de VIAGEM.}}
+<p>Com <code>destino</code> como atributo, cada viagem guarda o texto do destino. Dois problemas aparecem: "Lisboa", "lisboa" e "Lisbon" viram destinos diferentes, e o país, a moeda e os perfis sociais do destino teriam de ser repetidos em cada viagem que vai a Lisboa. <code>DESTINO</code> satisfaz as condições da diretriz: tem atributos além do nome (país, moeda, perfil social) e tem participação múltipla (muitas viagens vão ao mesmo destino). Por isso é entidade, como na Figura 3.</p>
+<details class="tente"><summary>Tenta antes de virar: e o telefone?</summary>
+<div class="q">Pela mesma diretriz, o <code>telefone</code> do participante deveria ser uma entidade? E o <code>perfil_social</code>?</div>
+<div class="a"><p>O telefone é só um número, sem atributos próprios e sem relacionamentos, então fica como atributo multivalorado. O perfil social é mais discutível: tem dois componentes e a mesma estrutura aparece em três entidades. Mantemos como atributo multivalorado composto, que cobre o conteúdo das Aulas 20 e 22, e mostramos a alternativa com entidade na seção 4.4.</p></div></details>
+
+<h3>3.2 Redundância e atributos derivados</h3>
+<ul>
+<li><code>idade</code> é derivada de <code>data_nasc</code>. Guardar as duas seria dizer a mesma coisa de dois jeitos, e a idade ficaria desatualizada no dia seguinte.</li>
+<li>O mesmo vale para a duração da viagem, que se obtém de <code>data_inicio</code> e <code>data_fim</code>.</li>
+<li><code>valor_devido</code> poderia ser calculado a partir do <code>peso</code> e do valor da despesa. O requisito R10 manda <i>registrar</i> o valor devido de cada um, então ele é armazenado: o peso sugere a divisão, e o valor registrado é o que vale.</li>
+<li><code>perfil_social</code> repete a mesma estrutura em <code>PARTICIPANTE</code>, <code>DESTINO</code> e <code>VIAGEM</code>. Não é uma informação duplicada, mas é uma estrutura repetida três vezes, o que a seção 4.4 retoma.</li>
+</ul>
+
+<h3>3.3 Entidades fracas e ternários, com moderação</h3>
+<p>O esquema tem uma única entidade fraca, <code>ATIVIDADE</code>, e um único relacionamento ternário, <code>ACERTO</code>. Em ambos os casos há justificativa nos requisitos (R9 e R13). Sem ela, uma entidade com chave própria e relacionamentos binários seriam mais simples de manter.</p>
+</div></section>
+
+<section class="sec eer" id="s4"><div class="head"><div class="n">4</div><h2>Projeto conceitual (2): o esquema EER</h2></div><div class="body">
+<rev aulas="21">O modelo ER Estendido acrescenta ao ER os conceitos de <b>superclasse</b>, <b>subclasse</b> e <b>herança</b>. A <b>especialização</b> define subclasses a partir de uma superclasse; a <b>generalização</b> faz o caminho inverso. Subclasses têm <b>atributos</b> e <b>relacionamentos específicos</b>. As restrições são de <b>disjunção</b> (d ou o) e de <b>participação</b> (total ou parcial). A hierarquia pode ser definida por um <b>atributo definidor</b>; sem condição, é definida pelo usuário. <b>Categorias</b> (união) têm mais de uma superclasse.</rev>
+
+<h3>4.1 Especialização de DESPESA: total e disjunta</h3>
+{{fig:fig-eer-despesa|Figura 9. Especialização de DESPESA em HOSPEDAGEM, TRANSPORTE e ALIMENTACAO (requisito R11).}}
+<ul>
+<li><b>Herança:</b> uma <code>HOSPEDAGEM</code> herda <code>id_despesa</code>, <code>valor</code>, <code>data</code> e também os relacionamentos <code>PAGA</code>, <code>DIVIDE_COM</code> e <code>INCLUI</code>, sem redesenhá-los.</li>
+<li><b>Atributos específicos:</b> <code>diarias</code> e <code>estabelecimento</code> só existem em hospedagem; <code>meio</code>, <code>trecho_origem</code> e <code>trecho_destino</code>, em transporte; <code>refeicao</code>, em alimentação.</li>
+<li><b>Total</b> (linha dupla da superclasse ao círculo): toda despesa é de algum tipo. <b>Disjunta</b> (círculo <b>d</b>): nenhuma despesa é de dois tipos ao mesmo tempo.</li>
+<li><b>Atributo definidor:</b> <code>tipo_despesa</code> aparece junto da linha, e cada subclasse traz o predicado ('hospedagem', 'transporte', 'alimentacao'). O símbolo em U nas linhas das subclasses indica "é subconjunto de".</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: total e disjunta</summary>
+<div class="q">Reescreve o requisito R11 em duas frases curtas, uma para cada restrição da especialização.</div>
+<div class="a"><p>"Toda despesa é de algum dos três tipos" (total). "Nenhuma despesa é de mais de um tipo" (disjunta).</p></div></details>
+
+<h3>4.2 Especialização de PARTICIPANTE: parcial e disjunta</h3>
+{{fig:fig-eer-participante|Figura 10. MOTORISTA e MENOR como subclasses de PARTICIPANTE, com o relacionamento específico RESPONSAVEL_POR (requisito R12).}}
+<ul>
+<li><b>Parcial</b> (linha simples): a maioria dos participantes não é nem motorista nem menor. <b>Disjunta</b> (<b>d</b>): ninguém é os dois.</li>
+<li>Não há atributo definidor: a pertinência a cada subclasse é decidida pelo usuário, e a hierarquia é <b>definida pelo usuário</b>.</li>
+<li><code>RESPONSAVEL_POR</code> é um <b>relacionamento específico</b> da subclasse <code>MENOR</code>: só os menores têm responsável.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: relacionamento da subclasse</summary>
+<div class="q">Por que <code>RESPONSAVEL_POR</code> liga <code>MENOR</code> a <code>PARTICIPANTE</code>, e não <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Ligar <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code> permitiria que qualquer adulto tivesse um responsável. Ligando <code>MENOR</code>, o desenho já diz que só menores têm responsável.</p></div></details>
+
+<h3>4.3 E se fosse…? Os quatro casos de hierarquia</h3>
+<div class="note se"><b class="t">E se fosse…?</b>Combinando as duas restrições existem quatro casos. O exemplo abaixo supõe, só para comparação, que um participante também pudesse ser guia.</div>
+{{fig:fig-quatro-casos|Figura 11. Os quatro casos: parcial ou total (linha simples ou dupla) e disjunta ou sobreposta (d ou o).}}
+<ul>
+<li><b>Parcial e disjunta:</b> um participante pode ser motorista, guia ou nenhum, e nunca os dois.</li>
+<li><b>Parcial e sobreposta:</b> pode ser motorista, guia, os dois ou nenhum.</li>
+<li><b>Total e disjunta:</b> todo participante é motorista ou guia, e só um deles.</li>
+<li><b>Total e sobreposta:</b> todo participante é pelo menos um dos dois, podendo ser os dois.</li>
+</ul>
+<p>No nosso domínio, o caso <b>total e sobreposta</b> apareceria em <code>DESPESA</code> se existisse a despesa "pacote": um mesmo gasto seria ao mesmo tempo hospedagem e transporte. Seção 6 mostra como cada caso é mapeado.</p>
+
+<h3>4.4 Categoria: quando o perfil social vira entidade</h3>
+{{fig:fig-categoria|Figura 12. Categoria (união): PROPRIETARIO é um PARTICIPANTE, um DESTINO ou uma VIAGEM, e tem perfis sociais.}}
+<p>Uma <b>categoria</b> (círculo <b>U</b>) é uma subclasse com mais de uma superclasse, em que cada instância vem de <i>uma só</i> delas. Um perfil social pertence a um participante <i>ou</i> a um destino <i>ou</i> a uma viagem, nunca a mais de um. A categoria <code>PROPRIETARIO</code> reúne os três, e <code>PERFIL_SOCIAL</code> passa a ser entidade ligada a ela. A linha dupla até <code>PROPRIETARIO</code> indica categoria total: todo participante, destino e viagem que tenha perfil é um proprietário.</p>
+<p>Nos requisitos adotamos o atributo multivalorado composto (seções 2 e 6). A categoria é a alternativa mais fiel à semântica, e o mapeamento de categorias não faz parte da Aula 22. Aqui ela entra somente como conceito.</p>
+<div class="note inf"><b class="t">O que o EER acrescentou ao ER</b>Superclasses e subclasses com herança, atributos e relacionamentos específicos, restrições de disjunção e de participação, hierarquias definidas por atributo e categorias. Os tipos de entidade, atributos e relacionamentos da seção 2 continuam valendo.</div>
+</div></section>
+
+<section class="sec er" id="s5"><div class="head"><div class="n">5</div><h2>Do requisito ao símbolo</h2></div><div class="body">
+<p>Cada requisito produziu um ou mais símbolos nos esquemas ER e EER. A tabela serve de roteiro para conferir o próprio esquema.</p>
+<div class="tbl"><table>
+<tr><th>Requisito</th><th>Construção no esquema</th><th>Figura</th></tr>
+<tr><td>R1 Participantes</td><td>Entidade <code>PARTICIPANTE</code>; atributos chave, composto (<code>nome_completo</code>), derivado (<code>idade</code>) e multivalorado (<code>telefone</code>)</td><td>1</td></tr>
+<tr><td>R2 Redes sociais</td><td>Atributo multivalorado composto <code>perfil_social</code> (alternativa: categoria)</td><td>1, 3, 12</td></tr>
+<tr><td>R3 Convites</td><td>Auto-relacionamento <code>CONVIDA</code> 1:N com papéis</td><td>2</td></tr>
+<tr><td>R4 Destinos</td><td>Entidade <code>DESTINO</code>; <code>VAI_PARA</code> N:1 com <code>VIAGEM</code></td><td>3, 8</td></tr>
+<tr><td>R5 Viagens</td><td>Entidade <code>VIAGEM</code>, com participação total em <code>VAI_PARA</code></td><td>3</td></tr>
+<tr><td>R6 Participação</td><td><code>PARTICIPA</code> M:N com atributo <code>peso</code> e participação total de <code>VIAGEM</code></td><td>2</td></tr>
+<tr><td>R7 Organização</td><td><code>ORGANIZA</code> M:N com participação total de <code>VIAGEM</code></td><td>2</td></tr>
+<tr><td>R8 Orçamento</td><td><code>ORCAMENTO</code> e <code>POSSUI</code> 1:1, total do lado do orçamento</td><td>3</td></tr>
+<tr><td>R9 Roteiro</td><td>Entidade fraca <code>ATIVIDADE</code>, chave parcial <code>ordem</code>, relacionamento identificador <code>PROGRAMA</code></td><td>3</td></tr>
+<tr><td>R10 Despesas</td><td><code>DESPESA</code>; <code>PAGA</code> 1:N; <code>DIVIDE_COM</code> M:N com <code>valor_devido</code>; <code>INCLUI</code> 1:N</td><td>4</td></tr>
+<tr><td>R11 Tipos de despesa</td><td>Especialização total e disjunta, definida pelo atributo <code>tipo_despesa</code></td><td>9</td></tr>
+<tr><td>R12 Papéis especiais</td><td>Especialização parcial e disjunta (<code>MOTORISTA</code>, <code>MENOR</code>) e relacionamento específico <code>RESPONSAVEL_POR</code></td><td>10</td></tr>
+<tr><td>R13 Acertos</td><td>Relacionamento ternário <code>ACERTO</code> com papéis devedor e credor</td><td>5, 6</td></tr>
+</table></div>
+</div></section>
+
+<section class="sec log" id="s6"><div class="head"><div class="n">6</div><h2>Projeto lógico: mapeamento para o esquema relacional</h2></div><div class="body">
+<rev aulas="22">O mapeamento do esquema ER/EER para o esquema relacional segue oito passos: (1) entidades regulares, (2) entidades fracas, (3) relacionamentos 1:1, (4) 1:N, (5) M:N, (6) atributos multivalorados, (7) relacionamentos n-ários e (8) hierarquias. Na <b>lacuna semântica</b>, nem toda restrição do esquema conceitual pode ser garantida no lógico.</rev>
+<p>Os esquemas abaixo vão sendo construídos passo a passo. Em cada passo, as relações e colunas que entraram naquele momento aparecem com fundo verde.</p>
+
+<h3><span class="tag">Passo 1</span>Entidades regulares</h3>
+<p>Cada tipo de entidade regular vira uma relação com seus atributos simples. De um atributo composto entram só os componentes, e o atributo derivado não vira coluna. Os multivalorados ficam para o passo 6, e <code>DESPESA</code> será completada no passo 8.</p>
+<rels>
+PARTICIPANTE: !*id_participante, !nome, !sobrenome, !email, !data_nasc
+VIAGEM: !*id_viagem, !titulo, !data_inicio, !data_fim
+DESTINO: !*id_destino, !cidade, !pais, !moeda
+ORCAMENTO: !*id_orcamento, !valor_limite, !data_definicao
+DESPESA: !*id_despesa, !descricao, !valor, !data
+</rels>
+
+<h3><span class="tag">Passo 2</span>Entidades fracas</h3>
+<p>A relação da entidade fraca recebe como chave estrangeira a chave primária do dono. A chave primária é a combinação dessa chave estrangeira com a chave parcial. Isso resolve também o relacionamento identificador.</p>
+<rels>
+ATIVIDADE: !*+id_viagem>VIAGEM, !*ordem, !titulo, !local, !data_hora
+</rels>
+<details class="tente"><summary>Tenta antes de virar: chave da entidade fraca</summary>
+<div class="q">Por que a chave primária de <code>ATIVIDADE</code> não é só <code>ordem</code>?</div>
+<div class="a"><p>A ordem 1 existe em todas as viagens, então <code>ordem</code> sozinha se repetiria. Com <code>id_viagem</code>, cada par (viagem, ordem) aparece uma única vez.</p></div></details>
+
+<h3><span class="tag">Passo 3</span>Relacionamentos 1:1</h3>
+<p>Escolhe-se uma das relações e coloca-se nela a chave estrangeira. Dá-se preferência ao lado com participação total. Em <code>POSSUI</code>, esse lado é <code>ORCAMENTO</code>. A coluna também é única, para garantir o 1:1.</p>
+<rels>
+ORCAMENTO: *id_orcamento, valor_limite, data_definicao, !+id_viagem>VIAGEM
+</rels>
+
+<h3><span class="tag">Passo 4</span>Relacionamentos 1:N</h3>
+<p>A chave estrangeira vai para a relação do lado N. Os atributos do relacionamento, se houver, vão junto. Quatro relacionamentos entram aqui: <code>VAI_PARA</code>, <code>INCLUI</code>, <code>PAGA</code> e o auto-relacionamento <code>CONVIDA</code>, em que o lado N é o convidado.</p>
+<rels>
+VIAGEM: *id_viagem, titulo, data_inicio, data_fim, !+id_destino>DESTINO
+DESPESA: *id_despesa, descricao, valor, data, !+id_viagem>VIAGEM, !+id_pagador>PARTICIPANTE
+PARTICIPANTE: *id_participante, nome, sobrenome, email, data_nasc, !+id_convidante>PARTICIPANTE
+</rels>
+<p>Nas três primeiras, a participação do lado N é total, e a chave estrangeira não admite valor nulo. Em <code>CONVIDA</code> a participação é parcial: quem não foi convidado fica com <code>id_convidante</code> nulo.</p>
+
+<h3><span class="tag">Passo 5</span>Relacionamentos M:N</h3>
+<p>Cada relacionamento M:N vira uma nova relação, com as chaves estrangeiras das duas entidades. A chave primária é a combinação dessas chaves estrangeiras, e os atributos do relacionamento entram na relação.</p>
+<rels>
+PARTICIPA: !*+id_participante>PARTICIPANTE, !*+id_viagem>VIAGEM, !peso
+ORGANIZA: !*+id_participante>PARTICIPANTE, !*+id_viagem>VIAGEM
+DIVIDE_COM: !*+id_despesa>DESPESA, !*+id_participante>PARTICIPANTE, !valor_devido
+</rels>
+<details class="tente"><summary>Tenta antes de virar: chave de PARTICIPA</summary>
+<div class="q">Qual é a chave primária de <code>PARTICIPA</code> e por que <code>peso</code> não faz parte dela?</div>
+<div class="a"><p>A chave é (<code>id_participante</code>, <code>id_viagem</code>): cada participante aparece uma vez em cada viagem. O <code>peso</code> descreve esse par, não ajuda a identificá-lo.</p></div></details>
+
+<h3><span class="tag">Passo 6</span>Atributos multivalorados</h3>
+<p>Cada atributo multivalorado vira uma relação própria, com a chave estrangeira do dono. A chave primária é a combinação da chave estrangeira com o atributo. Se o atributo é composto, entram só os componentes, e todos fazem parte da chave.</p>
+<rels>
+PARTICIPANTE_TELEFONE: !*+id_participante>PARTICIPANTE, !*telefone
+PARTICIPANTE_PERFIL_SOCIAL: !*+id_participante>PARTICIPANTE, !*rede, !*usuario
+VIAGEM_PERFIL_SOCIAL: !*+id_viagem>VIAGEM, !*rede, !*usuario
+DESTINO_PERFIL_SOCIAL: !*+id_destino>DESTINO, !*rede, !*usuario
+</rels>
+<div class="note dir"><b class="t">Estrutura repetida</b>As três relações de perfil social têm o mesmo formato. É o custo mencionado na seção 3.2. Com a categoria da seção 4.4, seria uma só relação.</div>
+
+<h3><span class="tag">Passo 7</span>Relacionamentos n-ários</h3>
+<p>Um relacionamento de grau maior que 2 vira uma nova relação, com as chaves estrangeiras de todas as entidades participantes. A chave primária é, em geral, a combinação de todas elas. Aqui duas chaves estrangeiras apontam para a mesma relação, <code>PARTICIPANTE</code>, uma para cada papel.</p>
+<rels>
+ACERTO: !*+id_devedor>PARTICIPANTE, !*+id_credor>PARTICIPANTE, !*+id_viagem>VIAGEM, !valor, !data
+</rels>
+<div class="note dir"><b class="t">Um acerto por trio</b>Como a chave são as três chaves estrangeiras, só cabe um acerto para cada trio (devedor, credor, viagem). Para registrar pagamentos parciais, seria preciso acrescentar à chave a <code>data</code> ou uma sequência.</div>
+<details class="tente"><summary>Tenta antes de virar: os dois papéis</summary>
+<div class="q">Por que <code>ACERTO</code> tem duas colunas diferentes apontando para <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Cada coluna guarda um papel: quem deve e quem recebe. O mesmo participante aparece ora como devedor, ora como credor, e a chave primária precisa distinguir os dois lados.</p></div></details>
+
+<h3><span class="tag">Passo 8</span>Hierarquias</h3>
+<p>Há duas opções de mapeamento: <b>1-para-1</b> (uma relação para a superclasse e uma para cada subclasse, com a mesma chave primária) e <b>otimizado</b> (tudo em uma relação, com atributos nulos onde não se aplicam). Usamos uma opção em cada hierarquia, para compará-las.</p>
+
+<h4>PARTICIPANTE → MOTORISTA e MENOR: 1-para-1</h4>
+<rels>
+MOTORISTA: !*+id_participante>PARTICIPANTE, !cnh, !tipo_cnh
+MENOR: !*+id_participante>PARTICIPANTE, !autorizacao, !+id_responsavel>PARTICIPANTE
+</rels>
+<p><code>RESPONSAVEL_POR</code> é 1:N e foi mapeado como no passo 4, com a chave estrangeira na relação do lado N, que é <code>MENOR</code>. Para a hierarquia parcial e disjunta, as restrições são:</p>
+<div class="alg">π<sub>id_participante</sub>(MOTORISTA) ⊆ π<sub>id_participante</sub>(PARTICIPANTE)</div>
+<div class="alg">π<sub>id_participante</sub>(MENOR) ⊆ π<sub>id_participante</sub>(PARTICIPANTE)</div>
+<div class="alg"><span class="bad">π<sub>id_participante</sub>(MOTORISTA) ∩ π<sub>id_participante</sub>(MENOR) = ∅</span></div>
+<p>As duas primeiras são garantidas pelas chaves estrangeiras. A terceira, em vermelho, não pode ser expressa só com chaves e precisa de outro mecanismo.</p>
+
+<h4>DESPESA → HOSPEDAGEM, TRANSPORTE e ALIMENTACAO: otimizado</h4>
+<rels>
+DESPESA: *id_despesa, descricao, valor, data, +id_viagem>VIAGEM, +id_pagador>PARTICIPANTE, !tipo_despesa, !diarias, !estabelecimento, !meio, !trecho_origem, !trecho_destino, !refeicao
+</rels>
+<p>As subclasses ficam na mesma relação, com seus atributos específicos. O atributo <code>tipo_despesa</code> já existia na superclasse (o atributo definidor da Figura 9), então é um discriminante <b>nativo</b>: não foi preciso criar nada para indicar a subclasse. Para a hierarquia total e disjunta, as regras sobre valores nulos são:</p>
+<div class="alg">hospedagem: <code>diarias</code> e <code>estabelecimento</code> não nulos; <code>meio</code>, <code>trecho_origem</code>, <code>trecho_destino</code> e <code>refeicao</code> nulos</div>
+<div class="alg">transporte: <code>meio</code>, <code>trecho_origem</code> e <code>trecho_destino</code> não nulos; os demais atributos específicos nulos</div>
+<div class="alg">alimentação: <code>refeicao</code> não nulo; os demais atributos específicos nulos</div>
+<p>O custo da opção otimizada é a repetição: <code>tipo_despesa</code> diz o mesmo que as colunas nulas e não nulas, e as regras acima precisam ser mantidas coerentes entre si. Em troca, qualquer consulta sobre despesas lê uma única relação, sem junções.</p>
+
+<div class="note se"><b class="t">E se fosse…? Os quatro casos, nas duas opções</b>
+<div class="tbl"><table>
+<tr><th>Caso</th><th>1-para-1: restrições</th><th>Otimizado: atributos A (subclasse 1) e B (subclasse 2)</th></tr>
+<tr><td>Parcial e sobreposta</td><td>π(Sub<sub>1</sub>) ⊆ π(Super); π(Sub<sub>2</sub>) ⊆ π(Super)</td><td>sem restrição entre A e B</td></tr>
+<tr><td>Parcial e disjunta</td><td>os dois ⊆; π(Sub<sub>1</sub>) ∩ π(Sub<sub>2</sub>) = ∅</td><td>A ≠ nulo → B = nulo; B ≠ nulo → A = nulo</td></tr>
+<tr><td>Total e sobreposta</td><td>os dois ⊆; π(Sub<sub>1</sub>) ∪ π(Sub<sub>2</sub>) = π(Super)</td><td>A ≠ nulo ou B ≠ nulo</td></tr>
+<tr><td>Total e disjunta</td><td>os dois ⊆; ∩ = ∅; ∪ = π(Super)</td><td>as três regras: A ≠ nulo → B = nulo; B ≠ nulo → A = nulo; A ≠ nulo ou B ≠ nulo</td></tr>
+</table></div>
+<p>Quando nenhum atributo específico distingue a subclasse (por exemplo, quando todos podem ser nulos), cria-se um atributo discriminante <b>imposto</b>, que existe só para indicar a pertinência.</p></div>
+
+<h3>Esquema relacional completo</h3>
+<rels>
+DESTINO: *id_destino, cidade, pais, moeda
+DESTINO_PERFIL_SOCIAL: *+id_destino>DESTINO, *rede, *usuario
+VIAGEM: *id_viagem, titulo, data_inicio, data_fim, +id_destino>DESTINO
+VIAGEM_PERFIL_SOCIAL: *+id_viagem>VIAGEM, *rede, *usuario
+ORCAMENTO: *id_orcamento, valor_limite, data_definicao, +id_viagem>VIAGEM
+ATIVIDADE: *+id_viagem>VIAGEM, *ordem, titulo, local, data_hora
+PARTICIPANTE: *id_participante, nome, sobrenome, email, data_nasc, +id_convidante>PARTICIPANTE
+PARTICIPANTE_TELEFONE: *+id_participante>PARTICIPANTE, *telefone
+PARTICIPANTE_PERFIL_SOCIAL: *+id_participante>PARTICIPANTE, *rede, *usuario
+MOTORISTA: *+id_participante>PARTICIPANTE, cnh, tipo_cnh
+MENOR: *+id_participante>PARTICIPANTE, autorizacao, +id_responsavel>PARTICIPANTE
+PARTICIPA: *+id_participante>PARTICIPANTE, *+id_viagem>VIAGEM, peso
+ORGANIZA: *+id_participante>PARTICIPANTE, *+id_viagem>VIAGEM
+DESPESA: *id_despesa, descricao, valor, data, tipo_despesa, diarias, estabelecimento, meio, trecho_origem, trecho_destino, refeicao, +id_viagem>VIAGEM, +id_pagador>PARTICIPANTE
+DIVIDE_COM: *+id_despesa>DESPESA, *+id_participante>PARTICIPANTE, valor_devido
+ACERTO: *+id_devedor>PARTICIPANTE, *+id_credor>PARTICIPANTE, *+id_viagem>VIAGEM, valor, data
+</rels>
+
+<h3>Lacunas semânticas</h3>
+<p>Algumas regras dos requisitos estão no esquema ER/EER, mas o mapeamento dos oito passos, sozinho, não as garante no esquema relacional. É a lacuna semântica da Aula 22.</p>
+<ul>
+<li><b>O organizador participa da viagem (R7).</b> <span class="alg" style="display:inline-block">π<sub>id_participante, id_viagem</sub>(ORGANIZA) ⊆ π<sub>id_participante, id_viagem</sub>(PARTICIPA)</span></li>
+<li><b>O pagador de uma despesa participa da viagem da despesa (R10).</b> O esquema liga a despesa a uma viagem e a um pagador, mas nada garante que o pagador esteja em <code>PARTICIPA</code> daquela viagem.</li>
+<li><b>Toda viagem tem pelo menos um participante e um organizador (R6 e R7).</b> A participação total de <code>VIAGEM</code> não se expressa com chave estrangeira.</li>
+<li><b>Ninguém é motorista e menor ao mesmo tempo (R12).</b> É a restrição de disjunção, em vermelho no passo 8.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: fechar uma lacuna</summary>
+<div class="q">As duas primeiras lacunas têm uma saída no projeto físico, usando só chaves. Qual?</div>
+<div class="a"><p>Uma chave estrangeira <b>composta</b>. Em vez de duas chaves estrangeiras separadas, <code>ORGANIZA(id_participante, id_viagem)</code> referencia o par em <code>PARTICIPA(id_participante, id_viagem)</code>: só organiza a viagem quem participa dela. O mesmo vale para a despesa, com <code>(id_pagador, id_viagem)</code> referenciando <code>PARTICIPA</code>. O código está na seção 7. As outras duas lacunas continuam exigindo gatilho, restrição de verificação ou consulta.</p></div></details>
+</div></section>
+
+<section class="sec fis" id="s7"><div class="head"><div class="n">7</div><h2>Projeto físico: SQL</h2></div><div class="body">
+<p>O esquema físico traduz o esquema relacional para um SGBD. Os scripts abaixo foram executados de verdade, e os resultados mostrados na seção 8 são a saída real das consultas. Cada bloco indica o passo do mapeamento a que corresponde.</p>
+<details class="fold"><summary>Script de criação do esquema (DDL)</summary>
+{{sql:01_ddl.sql}}
+</details>
+<details class="fold"><summary>Dados de exemplo</summary>
+{{sql:02_dados.sql}}
+</details>
+<details class="fold"><summary>Variante: fechando duas lacunas semânticas com chave estrangeira composta</summary>
+<p>Em vez de referenciar <code>participante</code> e <code>viagem</code> separadamente, <code>organiza</code> e <code>despesa</code> referenciam o par em <code>participa</code>.</p>
+{{sql:04_variante_fk_composta.sql}}
+</details>
+</div></section>
+
+<section class="sec fim" id="s8"><div class="body" style="padding-top:22px"><div class="head" style="padding:0 0 6px"><div class="n">8</div><h2>Conferência e exercício proposto</h2></div>
+<h3>Consultas de verificação</h3>
+<p>As consultas abaixo mostram o esquema funcionando e verificam as lacunas semânticas da seção 6.</p>
+<details class="fold" open><summary>Consultas e resultados</summary>
+{{sql:03_consultas.sql}}
+</details>
+<details class="fold"><summary>Saída real das consultas (PostgreSQL 16)</summary>
+{{sqlout}}
+<p><b>Conferência à mão, viagem 1 (Fernando de Noronha).</b> Total das dez despesas: R$ 14.295,00. Com o peso de Diego em 0,5, a soma dos pesos é 4,5, e os quatro adultos devem R$ 3.220,00 cada, enquanto Diego deve R$ 1.415,00. Antes dos acertos, os saldos são +1.775 (Ana), +4.280 (Bruno), −1.870 (Carla), −1.415 (Diego) e −2.770 (Eduardo), que somam zero. Os três acertos (R$ 1.500 de Eduardo a Bruno, R$ 1.000 de Carla a Bruno e R$ 400 de Diego a Ana) levam aos saldos finais da consulta 3.</p>
+<p>O saldo é calculado como <i>pagou − deve + acertos feitos − acertos recebidos</i>: quem acerta uma dívida aumenta o saldo, e quem recebe o acerto o diminui.</p>
+</details>
+
+<h3>Exercício proposto: adoção de animais</h3>
+<p>O mesmo roteiro serve para outro domínio. O enunciado a seguir não tem resolução neste playbook.</p>
+<ol>
+<li>Um abrigo de animais é identificado por código e tem nome, endereço e telefones (vários). Cada abrigo tem baias numeradas, e a numeração recomeça em cada abrigo.</li>
+<li>Cada animal tem identificador, nome, data de nascimento aproximada, porte e as vacinas recebidas (nome da vacina e data de aplicação, várias por animal).</li>
+<li>Os animais são cães ou gatos, e não há outras espécies. Para cães interessa o nível de energia e se vive bem com crianças; para gatos, se tem teste de FIV/FeLV e se é castrado.</li>
+<li>Cada animal vive em uma baia, e uma baia abriga no máximo um animal por vez.</li>
+<li>Os adotantes têm CPF, nome, e-mail e endereço (rua, número, bairro e cidade). Um adotante pode adotar vários animais, e um animal já foi adotado por vários adotantes ao longo do tempo, caso seja devolvido. Cada adoção registra a data.</li>
+<li>Uma visita é a combinação de um adotante, um animal e um voluntário que acompanhou o encontro, com data e observações.</li>
+<li>Os voluntários têm matrícula e nome, e cuidam de vários animais; cada animal é cuidado por vários voluntários.</li>
+</ol>
+<p><b>Tarefas.</b> (a) Levantar entidades, atributos e relacionamentos e desenhar o esquema EER na notação do curso, indicando restrições de participação e de cardinalidade. (b) Classificar a hierarquia de animais (total ou parcial, disjunta ou sobreposta). (c) Mapear para o esquema relacional, passo a passo, anotando o passo usado em cada relação. (d) Listar as lacunas semânticas. (e) Escrever o script SQL de criação.</p>
+</div></section>
+
+</main>
+<footer>
+<p>Fontes: slides das Aulas 19 a 22 de Bancos de Dados I (IComp/UFAM, 2026/2). Livro-texto indicado na Aula 20: Elmasri &amp; Navathe, <i>Fundamentals of Database Systems</i>, 7ª edição, capítulo 3. Os esquemas deste playbook foram desenhados na notação desse livro, como nas aulas.</p>
+</footer>
+<div id="lb"><span class="x">×</span><div class="box"></div></div>
+<script>/*JS*/</script>
+</body>
+</html>

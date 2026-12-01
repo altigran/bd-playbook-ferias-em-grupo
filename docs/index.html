@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias em grupo: do enunciado ao esquema relacional — Playbook de BD</title>
+<style>
+:root{
+  --req:#0d9488; --er:#2563eb; --eer:#7c3aed; --log:#ea580c; --fis:#16a34a; --rev:#d97706;
+  --ink:#1f2937; --muted:#6b7280; --bg:#f4f6fb; --card:#ffffff; --line:#e5e7eb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--req),var(--er),var(--eer),var(--log),var(--fis));z-index:50}
+header.hero{background:linear-gradient(135deg,#1e3a8a 0%,#7c3aed 55%,#ea580c 120%);color:#fff;padding:56px 24px 48px}
+header.hero .in{max-width:1000px;margin:0 auto}
+header.hero h1{font-size:2.4rem;line-height:1.15;margin:0 0 10px}
+header.hero p{margin:4px 0;opacity:.95}
+header.hero .meta{font-size:.95rem;opacity:.85}
+.phases{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.phases span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:.9rem}
+nav.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav.top .in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;gap:6px}
+nav.top a{padding:5px 11px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:.86rem;border:1px solid transparent}
+nav.top a:hover{background:#eef2ff}
+nav.top a.on{background:var(--ink);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+section.sec{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(31,41,55,.06);margin:28px 0;overflow:hidden;border-top:6px solid var(--c)}
+section.sec>.head{padding:22px 28px 6px;display:flex;align-items:center;gap:14px}
+section.sec>.head .n{flex:none;width:42px;height:42px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;display:grid;place-items:center;font-size:1.15rem}
+section.sec>.head h2{margin:0;font-size:1.55rem;line-height:1.2}
+section.sec>.body{padding:6px 28px 26px}
+.req{--c:var(--req)} .er{--c:var(--er)} .eer{--c:var(--eer)} .log{--c:var(--log)} .fis{--c:var(--fis)} .fim{--c:#475569}
+h3{margin:30px 0 6px;font-size:1.22rem;color:var(--c)}
+h3 .tag{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--c);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:middle}
+h4{margin:22px 0 4px;font-size:1.02rem;color:#7c2d12}
+p{margin:.6em 0}
+ul,ol{padding-left:1.25em;margin:.5em 0}
+li{margin:.25em 0}
+code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:1px 5px;font-size:.92em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:#1d4ed8}
+.rev{background:#fffbeb;border:1px solid #fcd34d;border-left:6px solid var(--rev);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.97rem}
+.rev b.t{display:inline-block;background:var(--rev);color:#fff;border-radius:6px;padding:1px 8px;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.rev ul{margin:.3em 0 .1em}
+.rev .links{margin-top:6px;font-size:.9rem}
+.rev .links a{margin-right:12px}
+details.tente{background:#f0fdf4;border:1px solid #86efac;border-left:6px solid #16a34a;border-radius:10px;padding:10px 16px;margin:16px 0}
+details.tente>summary{cursor:pointer;font-weight:700;color:#166534;list-style:none}
+details.tente>summary::before{content:"✏️ ";}
+details.tente>summary::after{content:"  (clica para ver a resposta depois de tentar)";font-weight:400;color:#4d7c0f;font-size:.85rem}
+details.tente[open]>summary::after{content:""}
+details.tente .q{margin:8px 0;font-weight:600}
+details.tente .a{border-top:1px dashed #86efac;margin-top:8px;padding-top:6px}
+.note{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.97rem;border:1px solid}
+.note b.t{display:block;margin-bottom:2px}
+.note.lac{background:#fef2f2;border-color:#fca5a5}.note.lac b.t{color:#b91c1c}
+.note.dir{background:#eff6ff;border-color:#93c5fd}.note.dir b.t{color:#1d4ed8}
+.note.se{background:#f5f3ff;border-color:#c4b5fd}.note.se b.t{color:#6d28d9}
+.note.inf{background:#f8fafc;border-color:#cbd5e1}.note.inf b.t{color:#334155}
+figure{margin:18px 0;text-align:center}
+figure .fig{display:block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;cursor:zoom-in;overflow:hidden}
+figure svg{max-width:100%;height:auto;display:block;margin:0 auto}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+#lb{position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:100;display:none;overflow:auto;padding:30px}
+#lb.on{display:block}
+#lb .box{background:#fff;border-radius:12px;padding:16px;width:max-content;max-width:none;margin:0 auto}
+#lb svg{width:auto;height:auto;max-width:none}
+#lb .x{position:fixed;top:12px;right:18px;color:#fff;font-size:2rem;cursor:pointer}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5f9}
+tr.hl td{background:#fff7ed}
+.rels{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.rb{border:1px solid #fdba74;border-radius:8px;background:#fff7ed;min-width:240px;flex:1 1 280px;overflow:hidden;font-size:.9rem}
+.rb .nm{background:#ea580c;color:#fff;font-weight:700;padding:4px 10px;letter-spacing:.02em}
+.rb .cols{padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem}
+.rb .pk{text-decoration:underline;text-decoration-thickness:2px;font-weight:700}
+.rb .fk{color:#9a3412;font-style:italic}
+.rb .fk small{font-style:normal;color:#9a3412}
+.rb .nw{background:#dcfce7;border-radius:4px;padding:0 3px}
+.alg{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.02rem;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:6px 0}
+.alg .bad{color:#b91c1c}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.84rem;line-height:1.5;position:relative;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .cp{position:absolute;top:8px;right:8px;background:#334155;color:#e2e8f0;border:0;border-radius:6px;padding:3px 9px;font-size:.75rem;cursor:pointer}
+pre .cp:hover{background:#475569}
+details.fold{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:14px 0;background:#fafafa}
+details.fold>summary{cursor:pointer;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr} header.hero h1{font-size:1.8rem} body{font-size:16px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border-radius:999px;padding:3px 12px;font-size:.84rem;color:#fff;font-weight:600}
+.k-req{background:var(--req)}.k-er{background:var(--er)}.k-eer{background:var(--eer)}.k-log{background:var(--log)}.k-fis{background:var(--fis)}.k-rev{background:var(--rev)}
+footer{max-width:1000px;margin:0 auto;padding:10px 16px 60px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="hero"><div class="in">
+  <h1>Férias em grupo: do enunciado ao esquema relacional</h1>
+  <p>Playbook de revisão da Unidade IV — um exercício de modelagem resolvido do começo ao fim.</p>
+  <p class="meta">Bancos de Dados I · IComp/UFAM · Notação de Elmasri &amp; Navathe, a mesma das Aulas 19 a 22</p>
+  <div class="phases"><span>1 · Requisitos</span><span>2 · Esquema ER</span><span>3 · Esquema EER</span><span>4 · Esquema relacional</span><span>5 · SQL</span></div>
+</div></header>
+<nav class="top"><div class="in">
+  <a href="#s1">1 Requisitos</a><a href="#s2">2 Esquema ER</a><a href="#s3">3 Diretrizes</a><a href="#s4">4 Esquema EER</a><a href="#s5">5 Rastreabilidade</a><a href="#s6">6 Esquema relacional</a><a href="#s7">7 SQL</a><a href="#s8">8 Conferência</a>
+</div></nav>
+<main>
+
+<section class="sec fim" id="s0"><div class="head"><div class="n">?</div><h2>Como usar este playbook</h2></div><div class="body">
+<p>O playbook percorre um único exemplo, do enunciado ao SQL, na ordem em que o projeto de um banco de dados é feito. Cada etapa aponta para a aula em que o conceito foi visto. A ideia é ler uma etapa, tentar a resposta e só depois conferir.</p>
+<div class="chips"><span class="chip k-rev">Revisando: Aula X — resumo do conceito e links do vídeo e dos slides</span><span class="chip k-fis">Tenta antes de virar — pergunta com resposta recolhida</span><span class="chip k-log">Lacuna semântica — o que o esquema não consegue expressar</span><span class="chip k-eer">E se fosse…? — variações do caso</span></div>
+<p>Os diagramas usam a notação do curso. Clicar em qualquer figura abre a imagem ampliada. Nos esquemas relacionais, a chave primária aparece sublinhada, a chave estrangeira em itálico com a seta para a relação referenciada, e as colunas que acabaram de entrar naquele passo ficam com fundo verde.</p>
+</div></section>
+
+<section class="sec req" id="s1"><div class="head"><div class="n">1</div><h2>Requisitos e fases do projeto</h2></div><div class="body">
+<aside class="rev"><b class="t">Revisando: Aula 19 (Projeto de Bancos de Dados)</b><div>O projeto de um banco de dados tem fases: <b>análise de requisitos</b>, <b>projeto conceitual</b>, <b>projeto lógico</b> e <b>projeto físico</b>. O esquema conceitual (ER ou EER) é independente de SGBD e descreve a semântica dos dados; o esquema lógico é específico de um modelo de dados, aqui o relacional; o esquema físico, de um SGBD. <i>Modelo</i> é o formalismo usado; <i>esquema</i> é o que se produz com ele. Entre o conceitual e o lógico há a <b>lacuna semântica</b>: nem tudo que o esquema conceitual diz cabe no esquema lógico.</div><div class="links"><a href="https://www.youtube.com/watch?v=J8XVQMhPKuE&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=20" target="_blank" rel="noopener">▶ vídeo da Aula 19</a><a href="https://drive.google.com/file/d/1vOLXNlwLOB3yOEv8A4ZkS9vZ5j62-su0/view" target="_blank" rel="noopener">📄 slides da Aula 19</a></div></aside>
+
+<h3>O mini-mundo</h3>
+<p>Um aplicativo ajuda grupos de amigos a organizar viagens e a dividir os gastos. O banco de dados do aplicativo deve guardar o seguinte.</p>
+<ol>
+<li><b>R1 · Participantes.</b> Cada participante tem identificador, nome completo (nome e sobrenome), e-mail e data de nascimento. Pode ter vários telefones. A idade aparece nas telas, mas é calculada a partir da data de nascimento.</li>
+<li><b>R2 · Redes sociais.</b> Participantes, viagens e destinos podem ter perfis em redes sociais (o Instagram da viagem ou do destino, por exemplo). Cada perfil tem a rede e o nome de usuário, e um mesmo participante, viagem ou destino pode ter vários.</li>
+<li><b>R3 · Convites.</b> Um participante entra no aplicativo convidado por outro participante. Cada participante é convidado por, no máximo, um outro.</li>
+<li><b>R4 · Destinos.</b> Cada destino tem identificador, cidade, país e moeda. Um mesmo destino pode receber várias viagens.</li>
+<li><b>R5 · Viagens.</b> Cada viagem tem identificador, título, data de início e data de fim, e vai para um destino.</li>
+<li><b>R6 · Participação.</b> Cada viagem tem pelo menos um participante, e um participante pode estar em várias viagens. Em cada viagem, o participante tem um <i>peso</i>, que define sua cota na divisão das despesas (1 para adulto, 0,5 para criança, por exemplo).</li>
+<li><b>R7 · Organização.</b> Cada viagem tem pelo menos um organizador, que é um dos participantes. Um participante pode organizar várias viagens.</li>
+<li><b>R8 · Orçamento.</b> Uma viagem pode ter um orçamento, com valor limite e data de definição. Cada orçamento pertence a uma única viagem.</li>
+<li><b>R9 · Roteiro.</b> O roteiro de uma viagem é uma sequência numerada de atividades (1, 2, 3…), cada uma com título, local e data e hora. A numeração recomeça em cada viagem, e uma atividade não existe fora da sua viagem.</li>
+<li><b>R10 · Despesas.</b> Cada despesa tem identificador, descrição, valor e data, pertence a uma viagem e foi paga por um participante. O valor é dividido entre vários participantes, e o valor devido por cada um é registrado.</li>
+<li><b>R11 · Tipos de despesa.</b> Toda despesa é de exatamente um destes tipos: <i>hospedagem</i> (diárias e estabelecimento), <i>transporte</i> (meio, trecho de origem e trecho de destino) ou <i>alimentação</i> (refeição).</li>
+<li><b>R12 · Papéis especiais.</b> Alguns participantes são motoristas (CNH e tipo da CNH). Alguns são menores de idade (autorização e responsável, que é outro participante). Ninguém é motorista e menor ao mesmo tempo, e a maioria dos participantes não é nenhum dos dois.</li>
+<li><b>R13 · Acertos de contas.</b> Quando um participante (o devedor) paga a outro (o credor) para quitar o que deve em uma viagem, o acerto é registrado com valor e data.</li>
+</ol>
+
+<details class="tente"><summary>Tenta antes de virar: quais são as entidades?</summary>
+<div class="q">Sublinha os substantivos dos requisitos e separa os que parecem ter existência própria e propriedades. Quais viram tipos de entidade?</div>
+<div class="a"><p>Seis tipos de entidade regulares ou fracos: <code>PARTICIPANTE</code>, <code>VIAGEM</code>, <code>DESTINO</code>, <code>ORCAMENTO</code>, <code>ATIVIDADE</code> e <code>DESPESA</code>. Os outros substantivos têm outro destino: telefone, perfil e peso são atributos; convite, participação, organização, pagamento, divisão e acerto são relacionamentos; hospedagem, transporte e alimentação, motorista e menor são subclasses (seção 4). Nem todo substantivo vira entidade.</p></div></details>
+</div></section>
+
+<section class="sec er" id="s2"><div class="head"><div class="n">2</div><h2>Projeto conceitual (1): o esquema ER</h2></div><div class="body">
+
+<h3>2.1 Entidades e atributos</h3>
+<aside class="rev"><b class="t">Revisando: Aula 20 (Modelo Entidade-Relacionamento)</b><div>Um <b>tipo de entidade</b> é um retângulo e descreve um conjunto de entidades com os mesmos atributos. Os <b>atributos</b> ficam em elipses ligadas ao tipo de entidade. A <b>chave</b> aparece sublinhada. Atributos <b>compostos</b> se ligam aos componentes, <b>multivalorados</b> usam elipse dupla e <b>derivados</b> usam elipse tracejada.</div><div class="links"><a href="https://www.youtube.com/watch?v=VL3jx_MiArI&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=21" target="_blank" rel="noopener">▶ vídeo da Aula 20</a><a href="https://drive.google.com/file/d/1XOxgpatE7GtIKG4aABv1IQ6Ya6yQxJMY/view" target="_blank" rel="noopener">📄 slides da Aula 20</a></div></aside>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 1. PARTICIPANTE e seus atributos (requisitos R1 e R2)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="80.19999999999999 178.0 1098.8 714.0" font-family="Helvetica, Arial, sans-serif"><rect x="80.19999999999999" y="178.0" width="1098.8" height="714.0" fill="#ffffff"/><line x1="718.7" y1="439.0" x2="548.2" y2="311.1" stroke="#1f2937" stroke-width="1.8"/><line x1="762.7" y1="439.0" x2="778.1" y2="262.0" stroke="#1f2937" stroke-width="1.8"/><line x1="806.5" y1="439.0" x2="1000.2" y2="309.9" stroke="#1f2937" stroke-width="1.8"/><line x1="875.0" y1="470.0" x2="1041.0" y2="470.0" stroke="#1f2937" stroke-width="1.8"/><line x1="770.8" y1="501.0" x2="832.4" y2="678.2" stroke="#1f2937" stroke-width="1.8"/><line x1="645.0" y1="470.0" x2="530.6" y2="470.0" stroke="#1f2937" stroke-width="1.8"/><line x1="389.3" y1="451.8" x2="226.2" y2="393.0" stroke="#1f2937" stroke-width="1.8"/><line x1="389.3" y1="488.2" x2="236.0" y2="543.4" stroke="#1f2937" stroke-width="1.8"/><line x1="727.7" y1="501.0" x2="542.3" y2="678.7" stroke="#1f2937" stroke-width="1.8"/><line x1="482.0" y1="720.0" x2="360.6" y2="783.9" stroke="#1f2937" stroke-width="1.8"/><line x1="533.4" y1="721.8" x2="586.8" y2="808.6" stroke="#1f2937" stroke-width="1.8"/><rect x="645.0" y="439.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="760.0" y="470.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><ellipse cx="520" cy="290" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="520.0" y="290.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_participante</text><line x1="446.1" y1="300.2" x2="594.0" y2="300.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="780" cy="240" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="780.0" y="240.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">email</text><ellipse cx="1030" cy="290" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1030.0" y="290.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_nasc</text><ellipse cx="1090" cy="470" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8" stroke-dasharray="6 4"/><text x="1090.0" y="470.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">idade</text><ellipse cx="840" cy="700" rx="64.6" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><ellipse cx="840" cy="700" rx="59.599999999999994" ry="17.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><text x="840.0" y="700.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">telefone</text><ellipse cx="440" cy="470" rx="90.60000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="440.0" y="470.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">nome_completo</text><ellipse cx="190" cy="380" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="190.0" y="380.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">nome</text><ellipse cx="190" cy="560" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="190.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">sobrenome</text><ellipse cx="520" cy="700" rx="90.60000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><ellipse cx="520" cy="700" rx="85.60000000000001" ry="17.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><text x="520.0" y="700.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">perfil_social</text><ellipse cx="330" cy="800" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="330.0" y="800.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">rede</text><ellipse cx="600" cy="830" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="600.0" y="830.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">usuario</text></svg></div><figcaption>Figura 1. PARTICIPANTE e seus atributos (requisitos R1 e R2).</figcaption></figure>
+<ul>
+<li><code>id_participante</code>: atributo chave, identifica cada participante.</li>
+<li><code>nome_completo</code>: atributo composto, formado por <code>nome</code> e <code>sobrenome</code>.</li>
+<li><code>email</code> e <code>data_nasc</code>: atributos simples.</li>
+<li><code>idade</code>: atributo derivado (tracejado). Calcula-se a partir de <code>data_nasc</code> e não é armazenado.</li>
+<li><code>telefone</code>: atributo multivalorado (elipse dupla). Um participante pode ter vários.</li>
+<li><code>perfil_social</code>: atributo ao mesmo tempo multivalorado e composto. Cada valor é um par (<code>rede</code>, <code>usuario</code>).</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: classificar os atributos</summary>
+<div class="q">Os requisitos R1 e R2 citam nome completo, e-mail, data de nascimento, idade, telefones e perfis sociais. Quais são compostos, derivados ou multivalorados? Algum deles poderia virar uma entidade?</div>
+<div class="a"><p>Composto: nome completo. Derivado: idade. Multivalorados: telefones e perfis sociais, sendo o perfil também composto (rede e usuário). Simples: e-mail e data de nascimento. O perfil social poderia ser uma entidade, já que é "mais que um nome". Voltamos a isso nas seções 3 e 4.4.</p></div></details>
+
+<h3>2.2 Relacionamentos entre participantes e viagens</h3>
+<aside class="rev"><b class="t">Revisando: Aula 20 (Modelo Entidade-Relacionamento)</b><div>Um <b>tipo de relacionamento</b> é um losango ligado às entidades participantes. As restrições são de <b>participação</b> (linha dupla = total, linha simples = parcial) e de <b>cardinalidade</b> (1:N, M:N). Um relacionamento pode ter <b>atributos</b>, e um <b>auto-relacionamento</b> usa <b>papéis</b> para distinguir os lados.</div><div class="links"><a href="https://www.youtube.com/watch?v=VL3jx_MiArI&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=21" target="_blank" rel="noopener">▶ vídeo da Aula 20</a><a href="https://drive.google.com/file/d/1XOxgpatE7GtIKG4aABv1IQ6Ya6yQxJMY/view" target="_blank" rel="noopener">📄 slides da Aula 20</a></div></aside>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 2. PARTICIPA e ORGANIZA (M:N) entre PARTICIPANTE e VIAGEM, e o auto-relacionamento CONVIDA (requisitos R3, R6 e R7)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="-11.0 88.0 1450.8 788.0" font-family="Helvetica, Arial, sans-serif"><rect x="-11.0" y="88.0" width="1450.8" height="788.0" fill="#ffffff"/><line x1="401.3" y1="399.0" x2="667.3" y2="317.7" stroke="#1f2937" stroke-width="1.8"/><line x1="1065.8" y1="401.5" x2="783.5" y2="315.2" stroke="#1f2937" stroke-width="1.6"/><line x1="1064.2" y1="406.5" x2="782.0" y2="320.2" stroke="#1f2937" stroke-width="1.6"/><line x1="401.3" y1="461.0" x2="669.5" y2="543.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1064.2" y1="453.5" x2="779.8" y2="540.5" stroke="#1f2937" stroke-width="1.6"/><line x1="1065.8" y1="458.5" x2="781.3" y2="545.5" stroke="#1f2937" stroke-width="1.6"/><line x1="725.0" y1="254.0" x2="725.0" y2="172.0" stroke="#1f2937" stroke-width="1.8"/><line x1="247.3" y1="399.0" x2="165.1" y2="350.6" stroke="#1f2937" stroke-width="1.8"/><line x1="1205.8" y1="399.0" x2="1295.6" y2="349.1" stroke="#1f2937" stroke-width="1.8"/><line x1="235.0" y1="461.0" x2="291.8" y2="748.6" stroke="#1f2937" stroke-width="1.8"/><line x1="365.0" y1="461.0" x2="308.2" y2="748.6" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="399.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="430.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="1065.0" y="399.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1150.0" y="430.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><polygon points="725,254.0 818.75,300 725,346.0 631.25,300" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="725.0" y="300.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPA</text><polygon points="725,514.0 813.0,560 725,606.0 637.0,560" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="725.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">ORGANIZA</text><text x="428.1" y="404.4" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="428.1" y="404.4" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="1045.9" y="384.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="1045.9" y="384.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="420.5" y="480.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="420.5" y="480.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="1038.2" y="450.6" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="1038.2" y="450.6" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><ellipse cx="725" cy="150" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="725.0" y="150.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">peso</text><ellipse cx="130" cy="330" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="130.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_participante</text><line x1="56.1" y1="340.2" x2="203.9" y2="340.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="1330" cy="330" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1330.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_viagem</text><line x1="1285.6" y1="340.2" x2="1374.4" y2="340.2" stroke="#1f2937" stroke-width="1.5"/><polygon points="300,744.0 382.25,790 300,836.0 217.75,790" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="790.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">CONVIDA</text><text x="252.4" y="482.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="252.4" y="482.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="247.7" y="607.9" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">convidante</text><text x="247.7" y="607.9" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">convidante</text><text x="347.6" y="482.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="347.6" y="482.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="352.3" y="607.9" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">convidado</text><text x="352.3" y="607.9" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">convidado</text></svg></div><figcaption>Figura 2. PARTICIPA e ORGANIZA (M:N) entre PARTICIPANTE e VIAGEM, e o auto-relacionamento CONVIDA (requisitos R3, R6 e R7).</figcaption></figure>
+<ul>
+<li><code>PARTICIPA</code> é M:N: um participante está em várias viagens e uma viagem tem vários participantes. A linha dupla do lado de <code>VIAGEM</code> diz que toda viagem tem pelo menos um participante (participação total, R6). A linha simples do lado de <code>PARTICIPANTE</code> permite um participante sem viagem (participação parcial).</li>
+<li><code>peso</code> é atributo do relacionamento: depende do par (participante, viagem), pois o mesmo participante pode ter pesos diferentes em viagens diferentes.</li>
+<li><code>ORGANIZA</code> é um segundo relacionamento M:N entre as mesmas entidades, com participação total de <code>VIAGEM</code> (pelo menos um organizador, R7).</li>
+<li><code>CONVIDA</code> liga <code>PARTICIPANTE</code> a ele mesmo, com os papéis <i>convidante</i> (1) e <i>convidado</i> (N). Um convidante convida vários, e cada participante tem no máximo um convidante. Os dois lados têm participação parcial: nem todo participante convida, e nem todo participante foi convidado.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: organizador é subclasse?</summary>
+<div class="q">O requisito R7 diz que cada viagem tem organizadores. Por que <code>ORGANIZADOR</code> não é uma subclasse de <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Ser organizador depende da viagem: a mesma pessoa organiza uma viagem e apenas participa de outra. Como subclasse, a pessoa seria organizadora em todas as viagens. Por isso o papel é um relacionamento entre <code>PARTICIPANTE</code> e <code>VIAGEM</code>.</p></div></details>
+<div class="note lac"><b class="t">Lacuna semântica</b>R7 diz que o organizador é um dos <i>participantes da viagem</i>. O desenho só liga participantes a viagens por <code>ORGANIZA</code> e por <code>PARTICIPA</code>, sem dizer que o primeiro está contido no segundo. Essa regra volta na seção 6.</div>
+
+<h3>2.3 Destino, orçamento e roteiro</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 3. VAI_PARA (N:1), POSSUI (1:1) e a entidade fraca ATIVIDADE com o relacionamento identificador PROGRAMA (requisitos R4, R5, R8 e R9)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="290.2 -22.0 1585.6 1094.0" font-family="Helvetica, Arial, sans-serif"><rect x="290.2" y="-22.0" width="1585.6" height="1094.0" fill="#ffffff"/><line x1="742.6" y1="429.0" x2="742.6" y2="311.0" stroke="#1f2937" stroke-width="1.6"/><line x1="737.4" y1="429.0" x2="737.4" y2="311.0" stroke="#1f2937" stroke-width="1.6"/><line x1="740.0" y1="101.0" x2="740.0" y2="219.0" stroke="#1f2937" stroke-width="1.8"/><line x1="825.0" y1="460.0" x2="1033.5" y2="460.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1385.0" y1="457.4" x2="1186.5" y2="457.4" stroke="#1f2937" stroke-width="1.6"/><line x1="1385.0" y1="462.6" x2="1186.5" y2="462.6" stroke="#1f2937" stroke-width="1.6"/><line x1="740.0" y1="491.0" x2="740.0" y2="619.0" stroke="#1f2937" stroke-width="1.8"/><line x1="742.6" y1="839.0" x2="742.6" y2="711.0" stroke="#1f2937" stroke-width="1.6"/><line x1="737.4" y1="839.0" x2="737.4" y2="711.0" stroke="#1f2937" stroke-width="1.6"/><line x1="655.0" y1="61.5" x2="511.0" y2="47.1" stroke="#1f2937" stroke-width="1.8"/><line x1="655.0" y1="95.2" x2="513.8" y2="137.0" stroke="#1f2937" stroke-width="1.8"/><line x1="825.0" y1="60.2" x2="956.2" y2="45.1" stroke="#1f2937" stroke-width="1.8"/><line x1="825.0" y1="96.2" x2="959.6" y2="137.6" stroke="#1f2937" stroke-width="1.8"/><line x1="782.4" y1="101.0" x2="971.4" y2="239.1" stroke="#1f2937" stroke-width="1.8"/><line x1="1048.0" y1="241.3" x2="1144.8" y2="203.7" stroke="#1f2937" stroke-width="1.8"/><line x1="1048.0" y1="278.7" x2="1139.0" y2="314.1" stroke="#1f2937" stroke-width="1.8"/><line x1="655.0" y1="440.0" x2="455.9" y2="393.2" stroke="#1f2937" stroke-width="1.8"/><line x1="655.0" y1="465.0" x2="453.6" y2="476.8" stroke="#1f2937" stroke-width="1.8"/><line x1="662.5" y1="491.0" x2="485.4" y2="561.9" stroke="#1f2937" stroke-width="1.8"/><line x1="685.8" y1="429.0" x2="493.1" y2="318.9" stroke="#1f2937" stroke-width="1.8"/><line x1="790.4" y1="491.0" x2="966.7" y2="599.5" stroke="#1f2937" stroke-width="1.8"/><line x1="1053.3" y1="602.2" x2="1142.8" y2="572.4" stroke="#1f2937" stroke-width="1.8"/><line x1="1043.4" y1="639.3" x2="1142.0" y2="683.1" stroke="#1f2937" stroke-width="1.8"/><line x1="1480.0" y1="429.0" x2="1480.0" y2="342.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1575.0" y1="438.1" x2="1676.4" y2="414.7" stroke="#1f2937" stroke-width="1.8"/><line x1="1575.0" y1="481.9" x2="1672.4" y2="504.4" stroke="#1f2937" stroke-width="1.8"/><line x1="645.0" y1="870.0" x2="479.0" y2="870.0" stroke="#1f2937" stroke-width="1.8"/><line x1="835.0" y1="858.1" x2="1008.2" y2="836.5" stroke="#1f2937" stroke-width="1.8"/><line x1="835.0" y1="884.8" x2="1013.7" y2="912.8" stroke="#1f2937" stroke-width="1.8"/><line x1="740.0" y1="901.0" x2="740.0" y2="988.0" stroke="#1f2937" stroke-width="1.8"/><rect x="655.0" y="429.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="460.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><rect x="655.0" y="39.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="70.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">DESTINO</text><rect x="1385.0" y="429.0" width="190" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1480.0" y="460.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">ORCAMENTO</text><rect x="645.0" y="839.0" width="190" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><rect x="650.0" y="844.0" width="180" height="52" fill="none" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">ATIVIDADE</text><polygon points="740,219.0 828.0,265 740,311.0 652.0,265" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="265.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">VAI_PARA</text><polygon points="1110,414.0 1186.5,460 1110,506.0 1033.5,460" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="1110.0" y="460.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">POSSUI</text><polygon points="740,619.0 835.0,665 740,711.0 645.0,665" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><polygon points="740,626.36 819.8,665 740,703.64 660.2,665" fill="none" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="665.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">PROGRAMA</text><text x="753.0" y="405.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="753.0" y="405.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="727.0" y="125.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="727.0" y="125.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="849.0" y="473.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="849.0" y="473.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="1361.0" y="447.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="1361.0" y="447.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="727.0" y="515.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="727.0" y="515.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="753.0" y="815.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="753.0" y="815.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><ellipse cx="440" cy="40" rx="75.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="440.0" y="40.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_destino</text><line x1="390.7" y1="50.2" x2="489.3" y2="50.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="470" cy="150" rx="54.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="470.0" y="150.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">cidade</text><ellipse cx="1000" cy="40" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1000.0" y="40.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">pais</text><ellipse cx="1000" cy="150" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1000.0" y="150.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">moeda</text><ellipse cx="1000" cy="260" rx="90.60000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><ellipse cx="1000" cy="260" rx="85.60000000000001" ry="17.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><text x="1000.0" y="260.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">perfil_social</text><ellipse cx="1180" cy="190" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1180.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">rede</text><ellipse cx="1180" cy="330" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1180.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">usuario</text><ellipse cx="400" cy="380" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="400.0" y="380.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_viagem</text><line x1="355.6" y1="390.2" x2="444.4" y2="390.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="400" cy="480" rx="54.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="400.0" y="480.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">titulo</text><ellipse cx="440" cy="580" rx="80.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="440.0" y="580.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_inicio</text><ellipse cx="460" cy="300" rx="64.6" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="460.0" y="300.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_fim</text><ellipse cx="1000" cy="620" rx="90.60000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><ellipse cx="1000" cy="620" rx="85.60000000000001" ry="17.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><text x="1000.0" y="620.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">perfil_social</text><ellipse cx="1180" cy="560" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1180.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">rede</text><ellipse cx="1180" cy="700" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1180.0" y="700.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">usuario</text><ellipse cx="1480" cy="320" rx="85.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1480.0" y="320.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_orcamento</text><line x1="1420.8" y1="330.2" x2="1539.2" y2="330.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="1740" cy="400" rx="85.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1740.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor_limite</text><ellipse cx="1740" cy="520" rx="95.8" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1740.0" y="520.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_definicao</text><ellipse cx="430" cy="870" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="430.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">ordem</text><line x1="405.4" y1="880.2" x2="454.6" y2="880.2" stroke="#1f2937" stroke-width="1.5" stroke-dasharray="4 3"/><ellipse cx="1060" cy="830" rx="54.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1060.0" y="830.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">titulo</text><ellipse cx="1060" cy="920" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1060.0" y="920.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">local</text><ellipse cx="740" cy="1010" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="740.0" y="1010.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_hora</text></svg></div><figcaption>Figura 3. VAI_PARA (N:1), POSSUI (1:1) e a entidade fraca ATIVIDADE com o relacionamento identificador PROGRAMA (requisitos R4, R5, R8 e R9).</figcaption></figure>
+<ul>
+<li><code>VAI_PARA</code> é N:1: cada viagem vai a um destino, e um destino recebe várias viagens. <code>VIAGEM</code> tem participação total.</li>
+<li><code>POSSUI</code> é 1:1. <code>ORCAMENTO</code> tem participação total (todo orçamento pertence a uma viagem), e <code>VIAGEM</code> tem participação parcial (nem toda viagem tem orçamento).</li>
+<li><code>ATIVIDADE</code> é <b>entidade fraca</b>: não tem chave própria. A <code>ordem</code> é só a <b>chave parcial</b> (sublinhado tracejado) e a atividade é identificada por (viagem, ordem). O retângulo e o losango duplos, mais a linha dupla, marcam a entidade fraca e o relacionamento identificador <code>PROGRAMA</code>.</li>
+<li>Viagem e destino também têm <code>perfil_social</code>, o mesmo atributo multivalorado composto do participante.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: por que ATIVIDADE é fraca?</summary>
+<div class="q">Por que <code>ATIVIDADE</code> é entidade fraca e <code>DESPESA</code> não é?</div>
+<div class="a"><p>A numeração das atividades recomeça em cada viagem (R9): a atividade 2 só é identificada junto com a viagem. Já a despesa tem <code>id_despesa</code>, que a identifica sozinha. A despesa depende da viagem para existir, mas não precisa dela para ser identificada.</p></div></details>
+
+<h3>2.4 Despesas e divisão do valor</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 4. PAGA (1:N), DIVIDE_COM (M:N com atributo) e INCLUI (1:N) em torno de DESPESA (requisito R10)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="-41.0 28.0 1490.8 844.0" font-family="Helvetica, Arial, sans-serif"><rect x="-41.0" y="28.0" width="1490.8" height="844.0" fill="#ffffff"/><line x1="260.0" y1="181.0" x2="292.4" y2="358.6" stroke="#1f2937" stroke-width="1.8"/><line x1="656.4" y1="616.8" x2="338.8" y2="420.9" stroke="#1f2937" stroke-width="1.6"/><line x1="653.6" y1="621.2" x2="336.0" y2="425.3" stroke="#1f2937" stroke-width="1.6"/><line x1="380.0" y1="181.0" x2="575.9" y2="350.5" stroke="#1f2937" stroke-width="1.8"/><line x1="722.4" y1="617.9" x2="629.7" y2="416.5" stroke="#1f2937" stroke-width="1.6"/><line x1="717.6" y1="620.1" x2="625.0" y2="418.7" stroke="#1f2937" stroke-width="1.6"/><line x1="1143.8" y1="181.0" x2="1108.2" y2="358.9" stroke="#1f2937" stroke-width="1.8"/><line x1="786.5" y1="621.1" x2="1066.0" y2="426.8" stroke="#1f2937" stroke-width="1.6"/><line x1="783.5" y1="616.9" x2="1063.0" y2="422.5" stroke="#1f2937" stroke-width="1.6"/><line x1="607.4" y1="335.3" x2="601.3" y2="232.0" stroke="#1f2937" stroke-width="1.8"/><line x1="196.7" y1="119.0" x2="159.3" y2="107.8" stroke="#1f2937" stroke-width="1.8"/><line x1="1235.0" y1="123.2" x2="1290.7" y2="105.6" stroke="#1f2937" stroke-width="1.8"/><line x1="630.0" y1="634.5" x2="494.7" y2="611.1" stroke="#1f2937" stroke-width="1.8"/><line x1="630.0" y1="673.3" x2="503.9" y2="706.0" stroke="#1f2937" stroke-width="1.8"/><line x1="720.0" y1="681.0" x2="720.0" y2="788.0" stroke="#1f2937" stroke-width="1.8"/><line x1="810.0" y1="671.7" x2="969.7" y2="710.3" stroke="#1f2937" stroke-width="1.8"/><line x1="810.0" y1="635.9" x2="967.0" y2="611.4" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="119.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="150.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="1065.0" y="119.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1150.0" y="150.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><rect x="630.0" y="619.0" width="180" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="650.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">DESPESA</text><polygon points="300,354.0 375.0,400 300,446.0 225.0,400" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">PAGA</text><polygon points="610,334.0 705.0,380 610,426.0 515.0,380" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="610.0" y="380.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">DIVIDE_COM</text><polygon points="1100,354.0 1176.5,400 1100,446.0 1023.5,400" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="1100.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">INCLUI</text><text x="251.5" y="206.9" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="251.5" y="206.9" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="641.4" y="595.3" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="641.4" y="595.3" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="389.6" y="206.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="389.6" y="206.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="721.8" y="591.8" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="721.8" y="591.8" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="1126.3" y="202.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="1126.3" y="202.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="797.3" y="594.6" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="797.3" y="594.6" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><ellipse cx="600" cy="210" rx="85.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="600.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor_devido</text><ellipse cx="100" cy="90" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="100.0" y="90.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_participante</text><line x1="26.1" y1="100.2" x2="173.9" y2="100.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="1340" cy="90" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1340.0" y="90.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_viagem</text><line x1="1295.6" y1="100.2" x2="1384.4" y2="100.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="430" cy="600" rx="75.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="430.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_despesa</text><line x1="380.7" y1="610.2" x2="479.3" y2="610.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="450" cy="720" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="450.0" y="720.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">descricao</text><ellipse cx="720" cy="810" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="720.0" y="810.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor</text><ellipse cx="1010" cy="720" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1010.0" y="720.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data</text><ellipse cx="1040" cy="600" rx="85.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1040.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">tipo_despesa</text></svg></div><figcaption>Figura 4. PAGA (1:N), DIVIDE_COM (M:N com atributo) e INCLUI (1:N) em torno de DESPESA (requisito R10).</figcaption></figure>
+<ul>
+<li><code>PAGA</code> é 1:N: cada despesa tem um pagador e um participante paga várias despesas. A despesa tem participação total.</li>
+<li><code>DIVIDE_COM</code> é M:N: uma despesa é dividida entre vários participantes, e um participante divide várias despesas. O atributo <code>valor_devido</code> pertence ao relacionamento.</li>
+<li><code>INCLUI</code> é 1:N com participação total da despesa: toda despesa pertence a uma viagem.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: onde fica o valor devido?</summary>
+<div class="q">Por que <code>valor_devido</code> não é atributo de <code>DESPESA</code> nem de <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>O valor depende dos dois ao mesmo tempo: quanto <i>aquele participante</i> deve <i>naquela despesa</i>. Em <code>DESPESA</code> teria um valor só para todos, e em <code>PARTICIPANTE</code> teria um valor só para todas as despesas. É propriedade do par, logo do relacionamento.</p></div></details>
+
+<h3>2.5 Acerto de contas: um relacionamento ternário</h3>
+<aside class="rev"><b class="t">Revisando: Aula 20 (Modelo Entidade-Relacionamento) e Aula 21 (Modelo ER Estendido (EER))</b><div>Um relacionamento pode envolver mais de duas entidades. Um relacionamento ternário <b>não é equivalente</b> a três binários (Aula 20, "Binários vs. Ternários"; Aula 21, "Relacionamentos com grau &gt; 2").</div><div class="links"><a href="https://www.youtube.com/watch?v=VL3jx_MiArI&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=21" target="_blank" rel="noopener">▶ vídeo da Aula 20</a><a href="https://drive.google.com/file/d/1XOxgpatE7GtIKG4aABv1IQ6Ya6yQxJMY/view" target="_blank" rel="noopener">📄 slides da Aula 20</a></div><div class="links"><a href="https://www.youtube.com/watch?v=cBgbUJGMBx0&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=22" target="_blank" rel="noopener">▶ vídeo da Aula 21</a><a href="https://drive.google.com/file/d/1XPJIfKakFSlgY891fiCF-50llpwqIyFz/view" target="_blank" rel="noopener">📄 slides da Aula 21</a></div></aside>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 5. ACERTO: relacionamento ternário entre dois papéis de PARTICIPANTE (devedor e credor) e VIAGEM (requisito R13)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="-11.0 48.0 1450.8 674.0" font-family="Helvetica, Arial, sans-serif"><rect x="-11.0" y="48.0" width="1450.8" height="674.0" fill="#ffffff"/><line x1="250.0" y1="529.0" x2="686.3" y2="272.7" stroke="#1f2937" stroke-width="1.8"/><line x1="350.0" y1="529.0" x2="690.8" y2="275.4" stroke="#1f2937" stroke-width="1.8"/><line x1="1107.5" y1="529.0" x2="759.6" y2="275.2" stroke="#1f2937" stroke-width="1.8"/><line x1="694.4" y1="222.4" x2="591.8" y2="129.7" stroke="#1f2937" stroke-width="1.8"/><line x1="755.6" y1="222.4" x2="858.6" y2="129.3" stroke="#1f2937" stroke-width="1.8"/><line x1="247.3" y1="591.0" x2="165.1" y2="639.4" stroke="#1f2937" stroke-width="1.8"/><line x1="1205.8" y1="591.0" x2="1295.6" y2="640.9" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="529.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="1065.0" y="529.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1150.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><polygon points="725,204.0 801.5,250 725,296.0 648.5,250" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="725.0" y="250.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">ACERTO</text><text x="263.3" y="522.1" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="263.3" y="522.1" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="460.0" y="387.1" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">devedor</text><text x="460.0" y="387.1" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">devedor</text><text x="361.5" y="504.2" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="361.5" y="504.2" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="530.0" y="415.1" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">credor</text><text x="530.0" y="415.1" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">credor</text><text x="1095.8" y="504.4" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">P</text><text x="1095.8" y="504.4" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">P</text><ellipse cx="570" cy="110" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="570.0" y="110.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor</text><ellipse cx="880" cy="110" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="880.0" y="110.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data</text><ellipse cx="130" cy="660" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="130.0" y="660.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_participante</text><line x1="56.1" y1="670.2" x2="203.9" y2="670.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="1330" cy="660" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1330.0" y="660.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_viagem</text><line x1="1285.6" y1="670.2" x2="1374.4" y2="670.2" stroke="#1f2937" stroke-width="1.5"/></svg></div><figcaption>Figura 5. ACERTO: relacionamento ternário entre dois papéis de PARTICIPANTE (devedor e credor) e VIAGEM (requisito R13).</figcaption></figure>
+<p><code>ACERTO</code> liga três participações: o participante que deve, o participante que recebe e a viagem. Os rótulos <b>M</b>, <b>N</b> e <b>P</b> indicam "muitos" nos três lados: um participante acerta com vários credores, recebe de vários devedores, e o mesmo par se acerta em várias viagens. O Elmasri &amp; Navathe usam letras diferentes para indicar que os três números de "muitos" são independentes. Nas Aulas 20 e 21 só vimos 1, N e M, mas aqui nenhum lado é 1, e uma terceira letra evita repetir M ou N.</p>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 6. A versão com binários: ACERTA_EM e DEVE_A, que perde a ligação entre o valor e a viagem." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="225.0 48.0 1000.0 614.0" font-family="Helvetica, Arial, sans-serif"><rect x="225.0" y="48.0" width="1000.0" height="614.0" fill="#ffffff"/><line x1="495.0" y1="250.0" x2="645.0" y2="250.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1015.0" y1="250.0" x2="835.0" y2="250.0" stroke="#1f2937" stroke-width="1.8"/><line x1="320.0" y1="281.0" x2="371.2" y2="519.3" stroke="#1f2937" stroke-width="1.8"/><line x1="440.0" y1="281.0" x2="388.8" y2="519.3" stroke="#1f2937" stroke-width="1.8"/><line x1="440.9" y1="569.4" x2="593.6" y2="592.9" stroke="#1f2937" stroke-width="1.8"/><line x1="740.0" y1="204.0" x2="740.0" y2="132.0" stroke="#1f2937" stroke-width="1.8"/><rect x="265.0" y="219.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="380.0" y="250.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="1015.0" y="219.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1100.0" y="250.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><polygon points="740,204.0 835.0,250 740,296.0 645.0,250" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="740.0" y="250.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">ACERTA_EM</text><text x="519.0" y="263.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="519.0" y="263.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="991.0" y="237.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="991.0" y="237.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><polygon points="380,514.0 456.5,560 380,606.0 303.5,560" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="380.0" y="560.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">DEVE_A</text><text x="337.8" y="301.7" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">M</text><text x="337.8" y="301.7" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">M</text><text x="330.0" y="403.5" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">devedor</text><text x="330.0" y="403.5" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">devedor</text><text x="422.2" y="301.7" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="422.2" y="301.7" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="430.0" y="403.5" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">credor</text><text x="430.0" y="403.5" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">credor</text><ellipse cx="640" cy="600" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="640.0" y="600.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor</text><ellipse cx="740" cy="110" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="740.0" y="110.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor</text></svg></div><figcaption>Figura 6. A versão com binários: ACERTA_EM e DEVE_A, que perde a ligação entre o valor e a viagem.</figcaption></figure>
+<details class="tente"><summary>Tenta antes de virar: ternário ou binários?</summary>
+<div class="q">Ana pagou R$ 50 a Bia na viagem a Noronha e R$ 80 a Bia na viagem a Jericoacoara. Com <code>DEVE_A</code> e <code>ACERTA_EM</code> (Figura 6), o que o esquema consegue registrar? E com <code>ACERTO</code>?</div>
+<div class="a"><p>Com binários, <code>DEVE_A</code> guarda que Ana pagou a Bia e <code>ACERTA_EM</code> guarda que Ana e Bia acertaram contas em Noronha e em Jericoacoara, mas nada liga <i>qual valor</i> a <i>qual viagem</i>. Com o ternário, cada tripla (Ana, Bia, Noronha) e (Ana, Bia, Jericoacoara) tem o seu valor e a sua data.</p></div></details>
+<div class="note inf"><b class="t">Notação alternativa: (mín,máx)</b>A Aula 20 mostra também a notação <b>(mín,máx)</b>, escrita ao lado de cada entidade. Ela diz a mesma coisa que linha simples ou dupla combinada com 1 ou N. Participação parcial com N é (0,n), total com N é (1,n), parcial com 1 é (0,1) e total com 1 é (1,1). O playbook usa a notação 1, N e M com linhas simples e duplas e não mistura as duas no mesmo diagrama.
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 7. A notação (mín,máx): um participante pode pagar de zero a n despesas, e cada despesa tem exatamente um pagador." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="145.0 244.0 1130.0 587.0" font-family="Helvetica, Arial, sans-serif"><rect x="145.0" y="244.0" width="1130.0" height="587.0" fill="#ffffff"/><line x1="415.0" y1="330.0" x2="631.2" y2="330.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1065.0" y1="330.0" x2="818.8" y2="330.0" stroke="#1f2937" stroke-width="1.8"/><line x1="300.0" y1="361.0" x2="300.0" y2="499.0" stroke="#1f2937" stroke-width="1.8"/><line x1="300.0" y1="729.0" x2="300.0" y2="591.0" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="299.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="1065.0" y="299.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1150.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><rect x="210.0" y="729.0" width="180" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="760.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">DESPESA</text><polygon points="725,284.0 818.75,330 725,376.0 631.25,330" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="725.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPA</text><polygon points="300,499.0 375.0,545 300,591.0 225.0,545" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="545.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">PAGA</text><text x="461.0" y="319.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">(0,n)</text><text x="461.0" y="319.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">(0,n)</text><text x="1041.0" y="309.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">(1,n)</text><text x="1041.0" y="309.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">(1,n)</text><text x="321.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">(0,n)</text><text x="321.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">(0,n)</text><text x="347.0" y="705.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">(1,1)</text><text x="347.0" y="705.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">(1,1)</text></svg></div><figcaption>Figura 7. A notação (mín,máx): um participante pode pagar de zero a n despesas, e cada despesa tem exatamente um pagador.</figcaption></figure></div>
+</div></section>
+
+<section class="sec er" id="s3"><div class="head"><div class="n">3</div><h2>Diretrizes de modelagem</h2></div><div class="body">
+<aside class="rev"><b class="t">Revisando: Aula 20 (Modelo Entidade-Relacionamento)</b><div>Diretrizes da Aula 20: evitar redundâncias; limitar o uso de entidades fracas; não usar uma entidade quando um atributo resolve; relacionamentos com mais de duas entidades são raros. Uma entidade precisa satisfazer pelo menos uma destas condições: é mais que o nome de alguma coisa; tem pelo menos um atributo que não seja chave; tem participação múltipla em relacionamentos 1:N ou M:N.</div><div class="links"><a href="https://www.youtube.com/watch?v=VL3jx_MiArI&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=21" target="_blank" rel="noopener">▶ vídeo da Aula 20</a><a href="https://drive.google.com/file/d/1XOxgpatE7GtIKG4aABv1IQ6Ya6yQxJMY/view" target="_blank" rel="noopener">📄 slides da Aula 20</a></div></aside>
+
+<h3>3.1 Entidade ou atributo? O caso do destino</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 8. A alternativa descartada: destino como atributo de VIAGEM." style="width:100%;max-width:804px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="220.2 68.0 804.3999999999999 534.0" font-family="Helvetica, Arial, sans-serif"><rect x="220.2" y="68.0" width="804.3999999999999" height="534.0" fill="#ffffff"/><line x1="547.7" y1="299.0" x2="362.8" y2="189.4" stroke="#1f2937" stroke-width="1.8"/><line x1="600.0" y1="299.0" x2="600.0" y2="152.0" stroke="#1f2937" stroke-width="1.8"/><line x1="654.2" y1="299.0" x2="845.3" y2="189.8" stroke="#1f2937" stroke-width="1.8"/><line x1="685.0" y1="330.0" x2="855.4" y2="330.0" stroke="#1f2937" stroke-width="1.8"/><line x1="600.0" y1="361.0" x2="600.0" y2="518.0" stroke="#1f2937" stroke-width="1.8"/><rect x="515.0" y="299.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="600.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><ellipse cx="330" cy="170" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="330.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_viagem</text><line x1="285.6" y1="180.2" x2="374.4" y2="180.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="600" cy="130" rx="54.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="600.0" y="130.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">titulo</text><ellipse cx="880" cy="170" rx="80.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="880.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_inicio</text><ellipse cx="920" cy="330" rx="64.6" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="920.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data_fim</text><ellipse cx="600" cy="540" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="600.0" y="540.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">destino</text></svg></div><figcaption>Figura 8. A alternativa descartada: destino como atributo de VIAGEM.</figcaption></figure>
+<p>Com <code>destino</code> como atributo, cada viagem guarda o texto do destino. Dois problemas aparecem: "Lisboa", "lisboa" e "Lisbon" viram destinos diferentes, e o país, a moeda e os perfis sociais do destino teriam de ser repetidos em cada viagem que vai a Lisboa. <code>DESTINO</code> satisfaz as condições da diretriz: tem atributos além do nome (país, moeda, perfil social) e tem participação múltipla (muitas viagens vão ao mesmo destino). Por isso é entidade, como na Figura 3.</p>
+<details class="tente"><summary>Tenta antes de virar: e o telefone?</summary>
+<div class="q">Pela mesma diretriz, o <code>telefone</code> do participante deveria ser uma entidade? E o <code>perfil_social</code>?</div>
+<div class="a"><p>O telefone é só um número, sem atributos próprios e sem relacionamentos, então fica como atributo multivalorado. O perfil social é mais discutível: tem dois componentes e a mesma estrutura aparece em três entidades. Mantemos como atributo multivalorado composto, que cobre o conteúdo das Aulas 20 e 22, e mostramos a alternativa com entidade na seção 4.4.</p></div></details>
+
+<h3>3.2 Redundância e atributos derivados</h3>
+<ul>
+<li><code>idade</code> é derivada de <code>data_nasc</code>. Guardar as duas seria dizer a mesma coisa de dois jeitos, e a idade ficaria desatualizada no dia seguinte.</li>
+<li>O mesmo vale para a duração da viagem, que se obtém de <code>data_inicio</code> e <code>data_fim</code>.</li>
+<li><code>valor_devido</code> poderia ser calculado a partir do <code>peso</code> e do valor da despesa. O requisito R10 manda <i>registrar</i> o valor devido de cada um, então ele é armazenado: o peso sugere a divisão, e o valor registrado é o que vale.</li>
+<li><code>perfil_social</code> repete a mesma estrutura em <code>PARTICIPANTE</code>, <code>DESTINO</code> e <code>VIAGEM</code>. Não é uma informação duplicada, mas é uma estrutura repetida três vezes, o que a seção 4.4 retoma.</li>
+</ul>
+
+<h3>3.3 Entidades fracas e ternários, com moderação</h3>
+<p>O esquema tem uma única entidade fraca, <code>ATIVIDADE</code>, e um único relacionamento ternário, <code>ACERTO</code>. Em ambos os casos há justificativa nos requisitos (R9 e R13). Sem ela, uma entidade com chave própria e relacionamentos binários seriam mais simples de manter.</p>
+</div></section>
+
+<section class="sec eer" id="s4"><div class="head"><div class="n">4</div><h2>Projeto conceitual (2): o esquema EER</h2></div><div class="body">
+<aside class="rev"><b class="t">Revisando: Aula 21 (Modelo ER Estendido (EER))</b><div>O modelo ER Estendido acrescenta ao ER os conceitos de <b>superclasse</b>, <b>subclasse</b> e <b>herança</b>. A <b>especialização</b> define subclasses a partir de uma superclasse; a <b>generalização</b> faz o caminho inverso. Subclasses têm <b>atributos</b> e <b>relacionamentos específicos</b>. As restrições são de <b>disjunção</b> (d ou o) e de <b>participação</b> (total ou parcial). A hierarquia pode ser definida por um <b>atributo definidor</b>; sem condição, é definida pelo usuário. <b>Categorias</b> (união) têm mais de uma superclasse.</div><div class="links"><a href="https://www.youtube.com/watch?v=cBgbUJGMBx0&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=22" target="_blank" rel="noopener">▶ vídeo da Aula 21</a><a href="https://drive.google.com/file/d/1XPJIfKakFSlgY891fiCF-50llpwqIyFz/view" target="_blank" rel="noopener">📄 slides da Aula 21</a></div></aside>
+
+<h3>4.1 Especialização de DESPESA: total e disjunta</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 9. Especialização de DESPESA em HOSPEDAGEM, TRANSPORTE e ALIMENTACAO (requisito R11)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="30.599999999999994 -52.0 1274.4 944.0" font-family="Helvetica, Arial, sans-serif"><rect x="30.599999999999994" y="-52.0" width="1274.4" height="944.0" fill="#ffffff"/><line x1="717.4" y1="161.0" x2="717.4" y2="333.0" stroke="#1f2937" stroke-width="1.6"/><line x1="722.6" y1="161.0" x2="722.6" y2="333.0" stroke="#1f2937" stroke-width="1.6"/><line x1="704.6" y1="357.3" x2="336.6" y2="559.0" stroke="#1f2937" stroke-width="1.8"/><line x1="720.0" y1="367.0" x2="720.0" y2="559.0" stroke="#1f2937" stroke-width="1.8"/><line x1="735.4" y1="357.3" x2="1103.4" y2="559.0" stroke="#1f2937" stroke-width="1.8"/><line x1="630.0" y1="109.0" x2="478.7" y2="73.7" stroke="#1f2937" stroke-width="1.8"/><line x1="630.0" y1="144.0" x2="492.6" y2="165.3" stroke="#1f2937" stroke-width="1.8"/><line x1="810.0" y1="109.0" x2="976.5" y2="70.1" stroke="#1f2937" stroke-width="1.8"/><line x1="810.0" y1="144.0" x2="967.1" y2="168.3" stroke="#1f2937" stroke-width="1.8"/><line x1="720.0" y1="99.0" x2="720.0" y2="32.0" stroke="#1f2937" stroke-width="1.8"/><line x1="244.2" y1="621.0" x2="153.3" y2="699.8" stroke="#1f2937" stroke-width="1.8"/><line x1="296.5" y1="621.0" x2="348.3" y2="718.1" stroke="#1f2937" stroke-width="1.8"/><line x1="686.9" y1="621.0" x2="582.7" y2="718.7" stroke="#1f2937" stroke-width="1.8"/><line x1="748.9" y1="621.0" x2="839.9" y2="718.5" stroke="#1f2937" stroke-width="1.8"/><line x1="718.7" y1="621.0" x2="710.9" y2="808.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1160.0" y1="621.0" x2="1160.0" y2="708.0" stroke="#1f2937" stroke-width="1.8"/><path d="M 426.5 496.0 A 12 12 0 0 0 438.0 517.1" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 708.0 509.1 A 12 12 0 0 0 732.0 509.1" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 1002.0 517.1 A 12 12 0 0 0 1013.5 496.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><rect x="630.0" y="99.0" width="180" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="130.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">DESPESA</text><circle cx="720" cy="350" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">d</text><rect x="180.0" y="559.0" width="200" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="280.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">HOSPEDAGEM</text><rect x="620.0" y="559.0" width="200" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">TRANSPORTE</text><rect x="1055.0" y="559.0" width="210" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1160.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">ALIMENTACAO</text><text x="805.0" y="262.0" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">tipo_despesa</text><text x="805.0" y="262.0" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="400" font-style="italic" fill="#1f2937">tipo_despesa</text><text x="487.4" y="442.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">'hospedagem'</text><text x="487.4" y="442.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="#1f2937">'hospedagem'</text><text x="798.0" y="447.8" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">'transporte'</text><text x="798.0" y="447.8" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="#1f2937">'transporte'</text><text x="952.6" y="442.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">'alimentacao'</text><text x="952.6" y="442.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="400" font-style="italic" fill="#1f2937">'alimentacao'</text><ellipse cx="420" cy="60" rx="75.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="420.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_despesa</text><line x1="370.7" y1="70.2" x2="469.3" y2="70.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="430" cy="175" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="430.0" y="175.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">descricao</text><ellipse cx="1020" cy="60" rx="49.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1020.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">valor</text><ellipse cx="1010" cy="175" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1010.0" y="175.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">data</text><ellipse cx="720" cy="10" rx="85.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="720.0" y="10.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">tipo_despesa</text><ellipse cx="130" cy="720" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="130.0" y="720.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">diarias</text><ellipse cx="360" cy="740" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="360.0" y="740.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">estabelecimento</text><ellipse cx="560" cy="740" rx="90.60000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="560.0" y="740.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">trecho_origem</text><ellipse cx="860" cy="740" rx="95.8" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="860.0" y="740.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">trecho_destino</text><ellipse cx="710" cy="830" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="710.0" y="830.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">meio</text><ellipse cx="1160" cy="730" rx="64.6" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1160.0" y="730.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">refeicao</text></svg></div><figcaption>Figura 9. Especialização de DESPESA em HOSPEDAGEM, TRANSPORTE e ALIMENTACAO (requisito R11).</figcaption></figure>
+<ul>
+<li><b>Herança:</b> uma <code>HOSPEDAGEM</code> herda <code>id_despesa</code>, <code>valor</code>, <code>data</code> e também os relacionamentos <code>PAGA</code>, <code>DIVIDE_COM</code> e <code>INCLUI</code>, sem redesenhá-los.</li>
+<li><b>Atributos específicos:</b> <code>diarias</code> e <code>estabelecimento</code> só existem em hospedagem; <code>meio</code>, <code>trecho_origem</code> e <code>trecho_destino</code>, em transporte; <code>refeicao</code>, em alimentação.</li>
+<li><b>Total</b> (linha dupla da superclasse ao círculo): toda despesa é de algum tipo. <b>Disjunta</b> (círculo <b>d</b>): nenhuma despesa é de dois tipos ao mesmo tempo.</li>
+<li><b>Atributo definidor:</b> <code>tipo_despesa</code> aparece junto da linha, e cada subclasse traz o predicado ('hospedagem', 'transporte', 'alimentacao'). O símbolo em U nas linhas das subclasses indica "é subconjunto de".</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: total e disjunta</summary>
+<div class="q">Reescreve o requisito R11 em duas frases curtas, uma para cada restrição da especialização.</div>
+<div class="a"><p>"Toda despesa é de algum dos três tipos" (total). "Nenhuma despesa é de mais de um tipo" (disjunta).</p></div></details>
+
+<h3>4.2 Especialização de PARTICIPANTE: parcial e disjunta</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 10. MOTORISTA e MENOR como subclasses de PARTICIPANTE, com o relacionamento específico RESPONSAVEL_POR (requisito R12)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="95.0 -2.0 1450.0 804.0" font-family="Helvetica, Arial, sans-serif"><rect x="95.0" y="-2.0" width="1450.0" height="804.0" fill="#ffffff"/><line x1="720.0" y1="161.0" x2="720.0" y2="333.0" stroke="#1f2937" stroke-width="1.8"/><line x1="705.1" y1="358.2" x2="388.8" y2="559.0" stroke="#1f2937" stroke-width="1.8"/><line x1="734.9" y1="358.2" x2="1051.2" y2="559.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1125.0" y1="559.0" x2="1331.5" y2="382.9" stroke="#1f2937" stroke-width="1.8"/><line x1="835.0" y1="130.0" x2="1308.8" y2="324.8" stroke="#1f2937" stroke-width="1.8"/><line x1="605.0" y1="103.2" x2="488.9" y2="76.1" stroke="#1f2937" stroke-width="1.8"/><line x1="301.8" y1="621.0" x2="203.2" y2="701.1" stroke="#1f2937" stroke-width="1.8"/><line x1="368.9" y1="621.0" x2="460.4" y2="719.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1100.0" y1="621.0" x2="1100.0" y2="708.0" stroke="#1f2937" stroke-width="1.8"/><path d="M 464.6 496.7 A 12 12 0 0 0 477.5 516.9" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 962.5 516.9 A 12 12 0 0 0 975.4 496.7" fill="none" stroke="#1f2937" stroke-width="1.8"/><rect x="605.0" y="99.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="130.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><circle cx="720" cy="350" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="720.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">d</text><rect x="245.0" y="559.0" width="190" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="340.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MOTORISTA</text><rect x="1025.0" y="559.0" width="150" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1100.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MENOR</text><polygon points="1370,304.0 1505.0,350 1370,396.0 1235.0,350" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="1370.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">RESPONSAVEL_POR</text><text x="1134.8" y="533.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="1134.8" y="533.5" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><text x="852.3" y="151.2" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="852.3" y="151.2" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><ellipse cx="420" cy="60" rx="101.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="420.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_participante</text><line x1="346.1" y1="70.2" x2="493.9" y2="70.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="180" cy="720" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="180.0" y="720.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">cnh</text><ellipse cx="480" cy="740" rx="64.6" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="480.0" y="740.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">tipo_cnh</text><ellipse cx="1100" cy="730" rx="80.2" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1100.0" y="730.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">autorizacao</text></svg></div><figcaption>Figura 10. MOTORISTA e MENOR como subclasses de PARTICIPANTE, com o relacionamento específico RESPONSAVEL_POR (requisito R12).</figcaption></figure>
+<ul>
+<li><b>Parcial</b> (linha simples): a maioria dos participantes não é nem motorista nem menor. <b>Disjunta</b> (<b>d</b>): ninguém é os dois.</li>
+<li>Não há atributo definidor: a pertinência a cada subclasse é decidida pelo usuário, e a hierarquia é <b>definida pelo usuário</b>.</li>
+<li><code>RESPONSAVEL_POR</code> é um <b>relacionamento específico</b> da subclasse <code>MENOR</code>: só os menores têm responsável.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: relacionamento da subclasse</summary>
+<div class="q">Por que <code>RESPONSAVEL_POR</code> liga <code>MENOR</code> a <code>PARTICIPANTE</code>, e não <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Ligar <code>PARTICIPANTE</code> a <code>PARTICIPANTE</code> permitiria que qualquer adulto tivesse um responsável. Ligando <code>MENOR</code>, o desenho já diz que só menores têm responsável.</p></div></details>
+
+<h3>4.3 E se fosse…? Os quatro casos de hierarquia</h3>
+<div class="note se"><b class="t">E se fosse…?</b>Combinando as duas restrições existem quatro casos. O exemplo abaixo supõe, só para comparação, que um participante também pudesse ser guia.</div>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 11. Os quatro casos: parcial ou total (linha simples ou dupla) e disjunta ou sobreposta (d ou o)." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="-35.0 -11.0 1450.0 1204.5" font-family="Helvetica, Arial, sans-serif"><rect x="-35.0" y="-11.0" width="1450.0" height="1204.5" fill="#ffffff"/><line x1="300.0" y1="91.0" x2="300.0" y2="213.0" stroke="#1f2937" stroke-width="1.8"/><line x1="285.8" y1="239.4" x2="127.8" y2="369.0" stroke="#1f2937" stroke-width="1.8"/><line x1="314.2" y1="239.4" x2="472.2" y2="369.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1080.0" y1="91.0" x2="1080.0" y2="213.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1065.8" y1="239.4" x2="907.8" y2="369.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1094.2" y1="239.4" x2="1252.2" y2="369.0" stroke="#1f2937" stroke-width="1.8"/><line x1="297.4" y1="731.0" x2="297.4" y2="853.0" stroke="#1f2937" stroke-width="1.6"/><line x1="302.6" y1="731.0" x2="302.6" y2="853.0" stroke="#1f2937" stroke-width="1.6"/><line x1="285.8" y1="879.4" x2="127.8" y2="1009.0" stroke="#1f2937" stroke-width="1.8"/><line x1="314.2" y1="879.4" x2="472.2" y2="1009.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1077.4" y1="731.0" x2="1077.4" y2="853.0" stroke="#1f2937" stroke-width="1.6"/><line x1="1082.6" y1="731.0" x2="1082.6" y2="853.0" stroke="#1f2937" stroke-width="1.6"/><line x1="1065.8" y1="879.4" x2="907.8" y2="1009.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1094.2" y1="879.4" x2="1252.2" y2="1009.0" stroke="#1f2937" stroke-width="1.8"/><path d="M 161.3 326.0 A 12 12 0 0 0 176.5 344.6" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 423.5 344.6 A 12 12 0 0 0 438.7 326.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 941.3 326.0 A 12 12 0 0 0 956.5 344.6" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 1203.5 344.6 A 12 12 0 0 0 1218.7 326.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 161.3 966.0 A 12 12 0 0 0 176.5 984.6" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 423.5 984.6 A 12 12 0 0 0 438.7 966.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 941.3 966.0 A 12 12 0 0 0 956.5 984.6" fill="none" stroke="#1f2937" stroke-width="1.8"/><path d="M 1203.5 984.6 A 12 12 0 0 0 1218.7 966.0" fill="none" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="29.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><circle cx="300" cy="230" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">d</text><rect x="5.0" y="369.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="90.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MOTORISTA</text><rect x="425.0" y="369.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="510.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">GUIA</text><text x="300.0" y="500.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">parcial e disjunta</text><text x="300.0" y="500.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="#1f2937">parcial e disjunta</text><rect x="965.0" y="29.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1080.0" y="60.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><circle cx="1080" cy="230" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="1080.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">o</text><rect x="785.0" y="369.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="870.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MOTORISTA</text><rect x="1205.0" y="369.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1290.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">GUIA</text><text x="1080.0" y="500.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">parcial e sobreposta</text><text x="1080.0" y="500.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="#1f2937">parcial e sobreposta</text><rect x="185.0" y="669.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="700.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><circle cx="300" cy="870" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">d</text><rect x="5.0" y="1009.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="90.0" y="1040.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MOTORISTA</text><rect x="425.0" y="1009.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="510.0" y="1040.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">GUIA</text><text x="300.0" y="1140.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">total e disjunta</text><text x="300.0" y="1140.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="#1f2937">total e disjunta</text><rect x="965.0" y="669.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1080.0" y="700.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><circle cx="1080" cy="870" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="1080.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">o</text><rect x="785.0" y="1009.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="870.0" y="1040.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">MOTORISTA</text><rect x="1205.0" y="1009.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1290.0" y="1040.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">GUIA</text><text x="1080.0" y="1140.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">total e sobreposta</text><text x="1080.0" y="1140.0" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" font-style="normal" fill="#1f2937">total e sobreposta</text></svg></div><figcaption>Figura 11. Os quatro casos: parcial ou total (linha simples ou dupla) e disjunta ou sobreposta (d ou o).</figcaption></figure>
+<ul>
+<li><b>Parcial e disjunta:</b> um participante pode ser motorista, guia ou nenhum, e nunca os dois.</li>
+<li><b>Parcial e sobreposta:</b> pode ser motorista, guia, os dois ou nenhum.</li>
+<li><b>Total e disjunta:</b> todo participante é motorista ou guia, e só um deles.</li>
+<li><b>Total e sobreposta:</b> todo participante é pelo menos um dos dois, podendo ser os dois.</li>
+</ul>
+<p>No nosso domínio, o caso <b>total e sobreposta</b> apareceria em <code>DESPESA</code> se existisse a despesa "pacote": um mesmo gasto seria ao mesmo tempo hospedagem e transporte. Seção 6 mostra como cada caso é mapeado.</p>
+
+<h3>4.4 Categoria: quando o perfil social vira entidade</h3>
+<figure><div class="fig" title="Clicar para ampliar"><svg role="img" aria-label="Figura 12. Categoria (união): PROPRIETARIO é um PARTICIPANTE, um DESTINO ou uma VIAGEM, e tem perfis sociais." style="width:100%;max-width:1000px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="145.0 29.0 1110.0 1133.0" font-family="Helvetica, Arial, sans-serif"><rect x="145.0" y="29.0" width="1110.0" height="1133.0" fill="#ffffff"/><line x1="355.5" y1="131.0" x2="715.2" y2="331.7" stroke="#1f2937" stroke-width="1.8"/><line x1="730.0" y1="131.0" x2="730.0" y2="323.0" stroke="#1f2937" stroke-width="1.8"/><line x1="1078.3" y1="131.0" x2="744.6" y2="331.3" stroke="#1f2937" stroke-width="1.8"/><line x1="727.4" y1="357.0" x2="727.4" y2="559.0" stroke="#1f2937" stroke-width="1.6"/><line x1="732.6" y1="357.0" x2="732.6" y2="559.0" stroke="#1f2937" stroke-width="1.6"/><line x1="730.0" y1="621.0" x2="730.0" y2="744.0" stroke="#1f2937" stroke-width="1.8"/><line x1="732.6" y1="959.0" x2="732.6" y2="836.0" stroke="#1f2937" stroke-width="1.6"/><line x1="727.4" y1="959.0" x2="727.4" y2="836.0" stroke="#1f2937" stroke-width="1.6"/><line x1="615.0" y1="990.0" x2="509.8" y2="990.0" stroke="#1f2937" stroke-width="1.8"/><line x1="845.0" y1="990.0" x2="975.0" y2="990.0" stroke="#1f2937" stroke-width="1.8"/><line x1="730.0" y1="1021.0" x2="730.0" y2="1078.0" stroke="#1f2937" stroke-width="1.8"/><path d="M 718.0 441.8 A 12 12 0 0 0 742.0 441.8" fill="none" stroke="#1f2937" stroke-width="1.8"/><rect x="185.0" y="69.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="300.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PARTICIPANTE</text><rect x="645.0" y="69.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="730.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">DESTINO</text><rect x="1045.0" y="69.0" width="170" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="1130.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">VIAGEM</text><circle cx="730" cy="340" r="17" fill="#e9d5ff" stroke="#1f2937" stroke-width="2"/><text x="730.0" y="340.0" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" font-style="normal" fill="#1f2937">U</text><rect x="615.0" y="559.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="730.0" y="590.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PROPRIETARIO</text><polygon points="730,744.0 830.0,790 730,836.0 630.0,790" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="730.0" y="790.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" font-style="normal" fill="#1f2937">TEM_PERFIL</text><rect x="615.0" y="959.0" width="230" height="62" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/><text x="730.0" y="990.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" font-style="normal" fill="#1f2937">PERFIL_SOCIAL</text><text x="717.0" y="645.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">1</text><text x="717.0" y="645.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">1</text><text x="743.0" y="935.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">N</text><text x="743.0" y="935.0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" font-style="normal" fill="#1f2937">N</text><ellipse cx="440" cy="990" rx="69.80000000000001" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="440.0" y="990.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">id_perfil</text><line x1="395.6" y1="1000.2" x2="484.4" y2="1000.2" stroke="#1f2937" stroke-width="1.5"/><ellipse cx="1020" cy="990" rx="45.0" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="1020.0" y="990.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">rede</text><ellipse cx="730" cy="1100" rx="59.4" ry="22.0" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/><text x="730.0" y="1100.0" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="400" font-style="normal" fill="#1f2937">usuario</text></svg></div><figcaption>Figura 12. Categoria (união): PROPRIETARIO é um PARTICIPANTE, um DESTINO ou uma VIAGEM, e tem perfis sociais.</figcaption></figure>
+<p>Uma <b>categoria</b> (círculo <b>U</b>) é uma subclasse com mais de uma superclasse, em que cada instância vem de <i>uma só</i> delas. Um perfil social pertence a um participante <i>ou</i> a um destino <i>ou</i> a uma viagem, nunca a mais de um. A categoria <code>PROPRIETARIO</code> reúne os três, e <code>PERFIL_SOCIAL</code> passa a ser entidade ligada a ela. A linha dupla até <code>PROPRIETARIO</code> indica categoria total: todo participante, destino e viagem que tenha perfil é um proprietário.</p>
+<p>Nos requisitos adotamos o atributo multivalorado composto (seções 2 e 6). A categoria é a alternativa mais fiel à semântica, e o mapeamento de categorias não faz parte da Aula 22. Aqui ela entra somente como conceito.</p>
+<div class="note inf"><b class="t">O que o EER acrescentou ao ER</b>Superclasses e subclasses com herança, atributos e relacionamentos específicos, restrições de disjunção e de participação, hierarquias definidas por atributo e categorias. Os tipos de entidade, atributos e relacionamentos da seção 2 continuam valendo.</div>
+</div></section>
+
+<section class="sec er" id="s5"><div class="head"><div class="n">5</div><h2>Do requisito ao símbolo</h2></div><div class="body">
+<p>Cada requisito produziu um ou mais símbolos nos esquemas ER e EER. A tabela serve de roteiro para conferir o próprio esquema.</p>
+<div class="tbl"><table>
+<tr><th>Requisito</th><th>Construção no esquema</th><th>Figura</th></tr>
+<tr><td>R1 Participantes</td><td>Entidade <code>PARTICIPANTE</code>; atributos chave, composto (<code>nome_completo</code>), derivado (<code>idade</code>) e multivalorado (<code>telefone</code>)</td><td>1</td></tr>
+<tr><td>R2 Redes sociais</td><td>Atributo multivalorado composto <code>perfil_social</code> (alternativa: categoria)</td><td>1, 3, 12</td></tr>
+<tr><td>R3 Convites</td><td>Auto-relacionamento <code>CONVIDA</code> 1:N com papéis</td><td>2</td></tr>
+<tr><td>R4 Destinos</td><td>Entidade <code>DESTINO</code>; <code>VAI_PARA</code> N:1 com <code>VIAGEM</code></td><td>3, 8</td></tr>
+<tr><td>R5 Viagens</td><td>Entidade <code>VIAGEM</code>, com participação total em <code>VAI_PARA</code></td><td>3</td></tr>
+<tr><td>R6 Participação</td><td><code>PARTICIPA</code> M:N com atributo <code>peso</code> e participação total de <code>VIAGEM</code></td><td>2</td></tr>
+<tr><td>R7 Organização</td><td><code>ORGANIZA</code> M:N com participação total de <code>VIAGEM</code></td><td>2</td></tr>
+<tr><td>R8 Orçamento</td><td><code>ORCAMENTO</code> e <code>POSSUI</code> 1:1, total do lado do orçamento</td><td>3</td></tr>
+<tr><td>R9 Roteiro</td><td>Entidade fraca <code>ATIVIDADE</code>, chave parcial <code>ordem</code>, relacionamento identificador <code>PROGRAMA</code></td><td>3</td></tr>
+<tr><td>R10 Despesas</td><td><code>DESPESA</code>; <code>PAGA</code> 1:N; <code>DIVIDE_COM</code> M:N com <code>valor_devido</code>; <code>INCLUI</code> 1:N</td><td>4</td></tr>
+<tr><td>R11 Tipos de despesa</td><td>Especialização total e disjunta, definida pelo atributo <code>tipo_despesa</code></td><td>9</td></tr>
+<tr><td>R12 Papéis especiais</td><td>Especialização parcial e disjunta (<code>MOTORISTA</code>, <code>MENOR</code>) e relacionamento específico <code>RESPONSAVEL_POR</code></td><td>10</td></tr>
+<tr><td>R13 Acertos</td><td>Relacionamento ternário <code>ACERTO</code> com papéis devedor e credor</td><td>5, 6</td></tr>
+</table></div>
+</div></section>
+
+<section class="sec log" id="s6"><div class="head"><div class="n">6</div><h2>Projeto lógico: mapeamento para o esquema relacional</h2></div><div class="body">
+<aside class="rev"><b class="t">Revisando: Aula 22 (Mapeamento ER-Relacional)</b><div>O mapeamento do esquema ER/EER para o esquema relacional segue oito passos: (1) entidades regulares, (2) entidades fracas, (3) relacionamentos 1:1, (4) 1:N, (5) M:N, (6) atributos multivalorados, (7) relacionamentos n-ários e (8) hierarquias. Na <b>lacuna semântica</b>, nem toda restrição do esquema conceitual pode ser garantida no lógico.</div><div class="links"><a href="https://www.youtube.com/watch?v=8K2uFDf43s8&list=PLhyf4Hm3tvmim64VUQkS45NjHQ2o56Jb5&index=23" target="_blank" rel="noopener">▶ vídeo da Aula 22</a><a href="https://drive.google.com/file/d/1aPyvROMCFXP0eq2818TZllM4hvH-6ZFN/view" target="_blank" rel="noopener">📄 slides da Aula 22</a></div></aside>
+<p>Os esquemas abaixo vão sendo construídos passo a passo. Em cada passo, as relações e colunas que entraram naquele momento aparecem com fundo verde.</p>
+
+<h3><span class="tag">Passo 1</span>Entidades regulares</h3>
+<p>Cada tipo de entidade regular vira uma relação com seus atributos simples. De um atributo composto entram só os componentes, e o atributo derivado não vira coluna. Os multivalorados ficam para o passo 6, e <code>DESPESA</code> será completada no passo 8.</p>
+<div class="rels"><div class="rb"><div class="nm">PARTICIPANTE</div><div class="cols"><span class="pk nw">id_participante</span>, <span class="nw">nome</span>, <span class="nw">sobrenome</span>, <span class="nw">email</span>, <span class="nw">data_nasc</span></div></div><div class="rb"><div class="nm">VIAGEM</div><div class="cols"><span class="pk nw">id_viagem</span>, <span class="nw">titulo</span>, <span class="nw">data_inicio</span>, <span class="nw">data_fim</span></div></div><div class="rb"><div class="nm">DESTINO</div><div class="cols"><span class="pk nw">id_destino</span>, <span class="nw">cidade</span>, <span class="nw">pais</span>, <span class="nw">moeda</span></div></div><div class="rb"><div class="nm">ORCAMENTO</div><div class="cols"><span class="pk nw">id_orcamento</span>, <span class="nw">valor_limite</span>, <span class="nw">data_definicao</span></div></div><div class="rb"><div class="nm">DESPESA</div><div class="cols"><span class="pk nw">id_despesa</span>, <span class="nw">descricao</span>, <span class="nw">valor</span>, <span class="nw">data</span></div></div></div>
+
+<h3><span class="tag">Passo 2</span>Entidades fracas</h3>
+<p>A relação da entidade fraca recebe como chave estrangeira a chave primária do dono. A chave primária é a combinação dessa chave estrangeira com a chave parcial. Isso resolve também o relacionamento identificador.</p>
+<div class="rels"><div class="rb"><div class="nm">ATIVIDADE</div><div class="cols"><span class="pk fk nw">id_viagem<small>→VIAGEM</small></span>, <span class="pk nw">ordem</span>, <span class="nw">titulo</span>, <span class="nw">local</span>, <span class="nw">data_hora</span></div></div></div>
+<details class="tente"><summary>Tenta antes de virar: chave da entidade fraca</summary>
+<div class="q">Por que a chave primária de <code>ATIVIDADE</code> não é só <code>ordem</code>?</div>
+<div class="a"><p>A ordem 1 existe em todas as viagens, então <code>ordem</code> sozinha se repetiria. Com <code>id_viagem</code>, cada par (viagem, ordem) aparece uma única vez.</p></div></details>
+
+<h3><span class="tag">Passo 3</span>Relacionamentos 1:1</h3>
+<p>Escolhe-se uma das relações e coloca-se nela a chave estrangeira. Dá-se preferência ao lado com participação total. Em <code>POSSUI</code>, esse lado é <code>ORCAMENTO</code>. A coluna também é única, para garantir o 1:1.</p>
+<div class="rels"><div class="rb"><div class="nm">ORCAMENTO</div><div class="cols"><span class="pk ">id_orcamento</span>, <span class="">valor_limite</span>, <span class="">data_definicao</span>, <span class="fk nw">id_viagem<small>→VIAGEM</small></span></div></div></div>
+
+<h3><span class="tag">Passo 4</span>Relacionamentos 1:N</h3>
+<p>A chave estrangeira vai para a relação do lado N. Os atributos do relacionamento, se houver, vão junto. Quatro relacionamentos entram aqui: <code>VAI_PARA</code>, <code>INCLUI</code>, <code>PAGA</code> e o auto-relacionamento <code>CONVIDA</code>, em que o lado N é o convidado.</p>
+<div class="rels"><div class="rb"><div class="nm">VIAGEM</div><div class="cols"><span class="pk ">id_viagem</span>, <span class="">titulo</span>, <span class="">data_inicio</span>, <span class="">data_fim</span>, <span class="fk nw">id_destino<small>→DESTINO</small></span></div></div><div class="rb"><div class="nm">DESPESA</div><div class="cols"><span class="pk ">id_despesa</span>, <span class="">descricao</span>, <span class="">valor</span>, <span class="">data</span>, <span class="fk nw">id_viagem<small>→VIAGEM</small></span>, <span class="fk nw">id_pagador<small>→PARTICIPANTE</small></span></div></div><div class="rb"><div class="nm">PARTICIPANTE</div><div class="cols"><span class="pk ">id_participante</span>, <span class="">nome</span>, <span class="">sobrenome</span>, <span class="">email</span>, <span class="">data_nasc</span>, <span class="fk nw">id_convidante<small>→PARTICIPANTE</small></span></div></div></div>
+<p>Nas três primeiras, a participação do lado N é total, e a chave estrangeira não admite valor nulo. Em <code>CONVIDA</code> a participação é parcial: quem não foi convidado fica com <code>id_convidante</code> nulo.</p>
+
+<h3><span class="tag">Passo 5</span>Relacionamentos M:N</h3>
+<p>Cada relacionamento M:N vira uma nova relação, com as chaves estrangeiras das duas entidades. A chave primária é a combinação dessas chaves estrangeiras, e os atributos do relacionamento entram na relação.</p>
+<div class="rels"><div class="rb"><div class="nm">PARTICIPA</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk fk nw">id_viagem<small>→VIAGEM</small></span>, <span class="nw">peso</span></div></div><div class="rb"><div class="nm">ORGANIZA</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk fk nw">id_viagem<small>→VIAGEM</small></span></div></div><div class="rb"><div class="nm">DIVIDE_COM</div><div class="cols"><span class="pk fk nw">id_despesa<small>→DESPESA</small></span>, <span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="nw">valor_devido</span></div></div></div>
+<details class="tente"><summary>Tenta antes de virar: chave de PARTICIPA</summary>
+<div class="q">Qual é a chave primária de <code>PARTICIPA</code> e por que <code>peso</code> não faz parte dela?</div>
+<div class="a"><p>A chave é (<code>id_participante</code>, <code>id_viagem</code>): cada participante aparece uma vez em cada viagem. O <code>peso</code> descreve esse par, não ajuda a identificá-lo.</p></div></details>
+
+<h3><span class="tag">Passo 6</span>Atributos multivalorados</h3>
+<p>Cada atributo multivalorado vira uma relação própria, com a chave estrangeira do dono. A chave primária é a combinação da chave estrangeira com o atributo. Se o atributo é composto, entram só os componentes, e todos fazem parte da chave.</p>
+<div class="rels"><div class="rb"><div class="nm">PARTICIPANTE_TELEFONE</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk nw">telefone</span></div></div><div class="rb"><div class="nm">PARTICIPANTE_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk nw">rede</span>, <span class="pk nw">usuario</span></div></div><div class="rb"><div class="nm">VIAGEM_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk nw">id_viagem<small>→VIAGEM</small></span>, <span class="pk nw">rede</span>, <span class="pk nw">usuario</span></div></div><div class="rb"><div class="nm">DESTINO_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk nw">id_destino<small>→DESTINO</small></span>, <span class="pk nw">rede</span>, <span class="pk nw">usuario</span></div></div></div>
+<div class="note dir"><b class="t">Estrutura repetida</b>As três relações de perfil social têm o mesmo formato. É o custo mencionado na seção 3.2. Com a categoria da seção 4.4, seria uma só relação.</div>
+
+<h3><span class="tag">Passo 7</span>Relacionamentos n-ários</h3>
+<p>Um relacionamento de grau maior que 2 vira uma nova relação, com as chaves estrangeiras de todas as entidades participantes. A chave primária é, em geral, a combinação de todas elas. Aqui duas chaves estrangeiras apontam para a mesma relação, <code>PARTICIPANTE</code>, uma para cada papel.</p>
+<div class="rels"><div class="rb"><div class="nm">ACERTO</div><div class="cols"><span class="pk fk nw">id_devedor<small>→PARTICIPANTE</small></span>, <span class="pk fk nw">id_credor<small>→PARTICIPANTE</small></span>, <span class="pk fk nw">id_viagem<small>→VIAGEM</small></span>, <span class="nw">valor</span>, <span class="nw">data</span></div></div></div>
+<div class="note dir"><b class="t">Um acerto por trio</b>Como a chave são as três chaves estrangeiras, só cabe um acerto para cada trio (devedor, credor, viagem). Para registrar pagamentos parciais, seria preciso acrescentar à chave a <code>data</code> ou uma sequência.</div>
+<details class="tente"><summary>Tenta antes de virar: os dois papéis</summary>
+<div class="q">Por que <code>ACERTO</code> tem duas colunas diferentes apontando para <code>PARTICIPANTE</code>?</div>
+<div class="a"><p>Cada coluna guarda um papel: quem deve e quem recebe. O mesmo participante aparece ora como devedor, ora como credor, e a chave primária precisa distinguir os dois lados.</p></div></details>
+
+<h3><span class="tag">Passo 8</span>Hierarquias</h3>
+<p>Há duas opções de mapeamento: <b>1-para-1</b> (uma relação para a superclasse e uma para cada subclasse, com a mesma chave primária) e <b>otimizado</b> (tudo em uma relação, com atributos nulos onde não se aplicam). Usamos uma opção em cada hierarquia, para compará-las.</p>
+
+<h4>PARTICIPANTE → MOTORISTA e MENOR: 1-para-1</h4>
+<div class="rels"><div class="rb"><div class="nm">MOTORISTA</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="nw">cnh</span>, <span class="nw">tipo_cnh</span></div></div><div class="rb"><div class="nm">MENOR</div><div class="cols"><span class="pk fk nw">id_participante<small>→PARTICIPANTE</small></span>, <span class="nw">autorizacao</span>, <span class="fk nw">id_responsavel<small>→PARTICIPANTE</small></span></div></div></div>
+<p><code>RESPONSAVEL_POR</code> é 1:N e foi mapeado como no passo 4, com a chave estrangeira na relação do lado N, que é <code>MENOR</code>. Para a hierarquia parcial e disjunta, as restrições são:</p>
+<div class="alg">π<sub>id_participante</sub>(MOTORISTA) ⊆ π<sub>id_participante</sub>(PARTICIPANTE)</div>
+<div class="alg">π<sub>id_participante</sub>(MENOR) ⊆ π<sub>id_participante</sub>(PARTICIPANTE)</div>
+<div class="alg"><span class="bad">π<sub>id_participante</sub>(MOTORISTA) ∩ π<sub>id_participante</sub>(MENOR) = ∅</span></div>
+<p>As duas primeiras são garantidas pelas chaves estrangeiras. A terceira, em vermelho, não pode ser expressa só com chaves e precisa de outro mecanismo.</p>
+
+<h4>DESPESA → HOSPEDAGEM, TRANSPORTE e ALIMENTACAO: otimizado</h4>
+<div class="rels"><div class="rb"><div class="nm">DESPESA</div><div class="cols"><span class="pk ">id_despesa</span>, <span class="">descricao</span>, <span class="">valor</span>, <span class="">data</span>, <span class="fk ">id_viagem<small>→VIAGEM</small></span>, <span class="fk ">id_pagador<small>→PARTICIPANTE</small></span>, <span class="nw">tipo_despesa</span>, <span class="nw">diarias</span>, <span class="nw">estabelecimento</span>, <span class="nw">meio</span>, <span class="nw">trecho_origem</span>, <span class="nw">trecho_destino</span>, <span class="nw">refeicao</span></div></div></div>
+<p>As subclasses ficam na mesma relação, com seus atributos específicos. O atributo <code>tipo_despesa</code> já existia na superclasse (o atributo definidor da Figura 9), então é um discriminante <b>nativo</b>: não foi preciso criar nada para indicar a subclasse. Para a hierarquia total e disjunta, as regras sobre valores nulos são:</p>
+<div class="alg">hospedagem: <code>diarias</code> e <code>estabelecimento</code> não nulos; <code>meio</code>, <code>trecho_origem</code>, <code>trecho_destino</code> e <code>refeicao</code> nulos</div>
+<div class="alg">transporte: <code>meio</code>, <code>trecho_origem</code> e <code>trecho_destino</code> não nulos; os demais atributos específicos nulos</div>
+<div class="alg">alimentação: <code>refeicao</code> não nulo; os demais atributos específicos nulos</div>
+<p>O custo da opção otimizada é a repetição: <code>tipo_despesa</code> diz o mesmo que as colunas nulas e não nulas, e as regras acima precisam ser mantidas coerentes entre si. Em troca, qualquer consulta sobre despesas lê uma única relação, sem junções.</p>
+
+<div class="note se"><b class="t">E se fosse…? Os quatro casos, nas duas opções</b>
+<div class="tbl"><table>
+<tr><th>Caso</th><th>1-para-1: restrições</th><th>Otimizado: atributos A (subclasse 1) e B (subclasse 2)</th></tr>
+<tr><td>Parcial e sobreposta</td><td>π(Sub<sub>1</sub>) ⊆ π(Super); π(Sub<sub>2</sub>) ⊆ π(Super)</td><td>sem restrição entre A e B</td></tr>
+<tr><td>Parcial e disjunta</td><td>os dois ⊆; π(Sub<sub>1</sub>) ∩ π(Sub<sub>2</sub>) = ∅</td><td>A ≠ nulo → B = nulo; B ≠ nulo → A = nulo</td></tr>
+<tr><td>Total e sobreposta</td><td>os dois ⊆; π(Sub<sub>1</sub>) ∪ π(Sub<sub>2</sub>) = π(Super)</td><td>A ≠ nulo ou B ≠ nulo</td></tr>
+<tr><td>Total e disjunta</td><td>os dois ⊆; ∩ = ∅; ∪ = π(Super)</td><td>as três regras: A ≠ nulo → B = nulo; B ≠ nulo → A = nulo; A ≠ nulo ou B ≠ nulo</td></tr>
+</table></div>
+<p>Quando nenhum atributo específico distingue a subclasse (por exemplo, quando todos podem ser nulos), cria-se um atributo discriminante <b>imposto</b>, que existe só para indicar a pertinência.</p></div>
+
+<h3>Esquema relacional completo</h3>
+<div class="rels"><div class="rb"><div class="nm">DESTINO</div><div class="cols"><span class="pk ">id_destino</span>, <span class="">cidade</span>, <span class="">pais</span>, <span class="">moeda</span></div></div><div class="rb"><div class="nm">DESTINO_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk ">id_destino<small>→DESTINO</small></span>, <span class="pk ">rede</span>, <span class="pk ">usuario</span></div></div><div class="rb"><div class="nm">VIAGEM</div><div class="cols"><span class="pk ">id_viagem</span>, <span class="">titulo</span>, <span class="">data_inicio</span>, <span class="">data_fim</span>, <span class="fk ">id_destino<small>→DESTINO</small></span></div></div><div class="rb"><div class="nm">VIAGEM_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk ">id_viagem<small>→VIAGEM</small></span>, <span class="pk ">rede</span>, <span class="pk ">usuario</span></div></div><div class="rb"><div class="nm">ORCAMENTO</div><div class="cols"><span class="pk ">id_orcamento</span>, <span class="">valor_limite</span>, <span class="">data_definicao</span>, <span class="fk ">id_viagem<small>→VIAGEM</small></span></div></div><div class="rb"><div class="nm">ATIVIDADE</div><div class="cols"><span class="pk fk ">id_viagem<small>→VIAGEM</small></span>, <span class="pk ">ordem</span>, <span class="">titulo</span>, <span class="">local</span>, <span class="">data_hora</span></div></div><div class="rb"><div class="nm">PARTICIPANTE</div><div class="cols"><span class="pk ">id_participante</span>, <span class="">nome</span>, <span class="">sobrenome</span>, <span class="">email</span>, <span class="">data_nasc</span>, <span class="fk ">id_convidante<small>→PARTICIPANTE</small></span></div></div><div class="rb"><div class="nm">PARTICIPANTE_TELEFONE</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk ">telefone</span></div></div><div class="rb"><div class="nm">PARTICIPANTE_PERFIL_SOCIAL</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk ">rede</span>, <span class="pk ">usuario</span></div></div><div class="rb"><div class="nm">MOTORISTA</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="">cnh</span>, <span class="">tipo_cnh</span></div></div><div class="rb"><div class="nm">MENOR</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="">autorizacao</span>, <span class="fk ">id_responsavel<small>→PARTICIPANTE</small></span></div></div><div class="rb"><div class="nm">PARTICIPA</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk fk ">id_viagem<small>→VIAGEM</small></span>, <span class="">peso</span></div></div><div class="rb"><div class="nm">ORGANIZA</div><div class="cols"><span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="pk fk ">id_viagem<small>→VIAGEM</small></span></div></div><div class="rb"><div class="nm">DESPESA</div><div class="cols"><span class="pk ">id_despesa</span>, <span class="">descricao</span>, <span class="">valor</span>, <span class="">data</span>, <span class="">tipo_despesa</span>, <span class="">diarias</span>, <span class="">estabelecimento</span>, <span class="">meio</span>, <span class="">trecho_origem</span>, <span class="">trecho_destino</span>, <span class="">refeicao</span>, <span class="fk ">id_viagem<small>→VIAGEM</small></span>, <span class="fk ">id_pagador<small>→PARTICIPANTE</small></span></div></div><div class="rb"><div class="nm">DIVIDE_COM</div><div class="cols"><span class="pk fk ">id_despesa<small>→DESPESA</small></span>, <span class="pk fk ">id_participante<small>→PARTICIPANTE</small></span>, <span class="">valor_devido</span></div></div><div class="rb"><div class="nm">ACERTO</div><div class="cols"><span class="pk fk ">id_devedor<small>→PARTICIPANTE</small></span>, <span class="pk fk ">id_credor<small>→PARTICIPANTE</small></span>, <span class="pk fk ">id_viagem<small>→VIAGEM</small></span>, <span class="">valor</span>, <span class="">data</span></div></div></div>
+
+<h3>Lacunas semânticas</h3>
+<p>Algumas regras dos requisitos estão no esquema ER/EER, mas o mapeamento dos oito passos, sozinho, não as garante no esquema relacional. É a lacuna semântica da Aula 22.</p>
+<ul>
+<li><b>O organizador participa da viagem (R7).</b> <span class="alg" style="display:inline-block">π<sub>id_participante, id_viagem</sub>(ORGANIZA) ⊆ π<sub>id_participante, id_viagem</sub>(PARTICIPA)</span></li>
+<li><b>O pagador de uma despesa participa da viagem da despesa (R10).</b> O esquema liga a despesa a uma viagem e a um pagador, mas nada garante que o pagador esteja em <code>PARTICIPA</code> daquela viagem.</li>
+<li><b>Toda viagem tem pelo menos um participante e um organizador (R6 e R7).</b> A participação total de <code>VIAGEM</code> não se expressa com chave estrangeira.</li>
+<li><b>Ninguém é motorista e menor ao mesmo tempo (R12).</b> É a restrição de disjunção, em vermelho no passo 8.</li>
+</ul>
+<details class="tente"><summary>Tenta antes de virar: fechar uma lacuna</summary>
+<div class="q">As duas primeiras lacunas têm uma saída no projeto físico, usando só chaves. Qual?</div>
+<div class="a"><p>Uma chave estrangeira <b>composta</b>. Em vez de duas chaves estrangeiras separadas, <code>ORGANIZA(id_participante, id_viagem)</code> referencia o par em <code>PARTICIPA(id_participante, id_viagem)</code>: só organiza a viagem quem participa dela. O mesmo vale para a despesa, com <code>(id_pagador, id_viagem)</code> referenciando <code>PARTICIPA</code>. O código está na seção 7. As outras duas lacunas continuam exigindo gatilho, restrição de verificação ou consulta.</p></div></details>
+</div></section>
+
+<section class="sec fis" id="s7"><div class="head"><div class="n">7</div><h2>Projeto físico: SQL</h2></div><div class="body">
+<p>O esquema físico traduz o esquema relacional para um SGBD. Os scripts abaixo foram executados de verdade, e os resultados mostrados na seção 8 são a saída real das consultas. Cada bloco indica o passo do mapeamento a que corresponde.</p>
+<details class="fold"><summary>Script de criação do esquema (DDL)</summary>
+<pre><code>-- Esquema físico: férias em grupo com custo compartilhado (PostgreSQL 16)
+-- Mapeamento ER -&gt; relacional conforme os 8 passos da Aula 22.
+
+DROP SCHEMA IF EXISTS ferias CASCADE;
+CREATE SCHEMA ferias;
+SET search_path = ferias;
+
+-- Passo 1: entidades regulares -------------------------------------------
+CREATE TABLE destino (
+    id_destino  integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    cidade      varchar(60) NOT NULL,
+    pais        varchar(40) NOT NULL,
+    moeda       char(3)     NOT NULL
+);
+
+CREATE TABLE viagem (
+    id_viagem    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    titulo       varchar(80) NOT NULL,
+    data_inicio  date        NOT NULL,
+    data_fim     date        NOT NULL,
+    -- Passo 4 (VAI_PARA, N:1 total): FK no lado N, NOT NULL pela participação total
+    id_destino   integer     NOT NULL REFERENCES destino (id_destino),
+    CONSTRAINT ck_viagem_datas CHECK (data_fim &gt;= data_inicio)
+);
+
+CREATE TABLE participante (
+    id_participante integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome            varchar(40)  NOT NULL,
+    sobrenome       varchar(60)  NOT NULL,
+    email           varchar(120) NOT NULL UNIQUE,
+    data_nasc       date         NOT NULL,
+    -- Passo 4 (CONVIDA, 1:N recursivo): FK para a própria tabela; NULL = não foi convidado
+    id_convidante   integer      REFERENCES participante (id_participante),
+    CONSTRAINT ck_nao_convida_a_si CHECK (id_convidante IS NULL OR id_convidante &lt;&gt; id_participante)
+);
+
+-- Atributo derivado &quot;idade&quot;: não é armazenado, é calculado numa visão
+CREATE VIEW v_participante AS
+SELECT p.*, date_part(&#x27;year&#x27;, age(current_date, p.data_nasc))::int AS idade
+FROM participante p;
+
+-- Passo 3: relacionamento 1:1 (POSSUI) -----------------------------------
+-- FK no lado de participação total (ORCAMENTO) + UNIQUE para garantir o 1:1
+CREATE TABLE orcamento (
+    id_orcamento   integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    valor_limite   numeric(10,2) NOT NULL CHECK (valor_limite &gt; 0),
+    data_definicao date          NOT NULL,
+    id_viagem      integer       NOT NULL UNIQUE REFERENCES viagem (id_viagem) ON DELETE CASCADE
+);
+
+-- Passo 2: entidade fraca ATIVIDADE (identificada por VIAGEM) -------------
+-- Chave primária = chave do dono + discriminador parcial (ordem)
+CREATE TABLE atividade (
+    id_viagem  integer      NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    ordem      smallint     NOT NULL CHECK (ordem &gt; 0),
+    titulo     varchar(80)  NOT NULL,
+    local      varchar(80),
+    data_hora  timestamp    NOT NULL,
+    PRIMARY KEY (id_viagem, ordem)
+);
+
+-- Passo 6: atributos multivalorados (e composto multivalorado) -----------
+CREATE TABLE destino_perfil_social (
+    id_destino integer     NOT NULL REFERENCES destino (id_destino) ON DELETE CASCADE,
+    rede       varchar(30) NOT NULL,
+    usuario    varchar(60) NOT NULL,
+    PRIMARY KEY (id_destino, rede, usuario)
+);
+
+CREATE TABLE viagem_perfil_social (
+    id_viagem integer     NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    rede      varchar(30) NOT NULL,
+    usuario   varchar(60) NOT NULL,
+    PRIMARY KEY (id_viagem, rede, usuario)
+);
+
+CREATE TABLE participante_telefone (
+    id_participante integer     NOT NULL REFERENCES participante (id_participante) ON DELETE CASCADE,
+    telefone        varchar(20) NOT NULL,
+    PRIMARY KEY (id_participante, telefone)
+);
+
+CREATE TABLE participante_perfil_social (
+    id_participante integer     NOT NULL REFERENCES participante (id_participante) ON DELETE CASCADE,
+    rede            varchar(30) NOT NULL,
+    usuario         varchar(60) NOT NULL,
+    PRIMARY KEY (id_participante, rede, usuario)
+);
+
+-- Passo 8: hierarquia parcial e disjunta, uma tabela por subclasse -------
+CREATE TABLE motorista (
+    id_participante integer PRIMARY KEY REFERENCES participante (id_participante) ON DELETE CASCADE,
+    cnh             varchar(11) NOT NULL UNIQUE,
+    tipo_cnh        varchar(3)  NOT NULL CHECK (tipo_cnh IN (&#x27;A&#x27;,&#x27;B&#x27;,&#x27;AB&#x27;,&#x27;C&#x27;,&#x27;D&#x27;,&#x27;E&#x27;))
+);
+
+CREATE TABLE menor (
+    id_participante integer PRIMARY KEY REFERENCES participante (id_participante) ON DELETE CASCADE,
+    autorizacao     varchar(120) NOT NULL,
+    -- Passo 4 (RESPONSAVEL_POR, 1:N): FK no lado N (MENOR), NOT NULL
+    id_responsavel  integer      NOT NULL REFERENCES participante (id_participante),
+    CONSTRAINT ck_responsavel_distinto CHECK (id_responsavel &lt;&gt; id_participante)
+);
+
+-- Disjunção MOTORISTA x MENOR: o CHECK não enxerga outra tabela, então usa-se gatilho
+CREATE FUNCTION fn_disjuncao_motorista_menor() RETURNS trigger AS $$
+BEGIN
+    IF TG_TABLE_NAME = &#x27;motorista&#x27;
+       AND EXISTS (SELECT 1 FROM menor m WHERE m.id_participante = NEW.id_participante) THEN
+        RAISE EXCEPTION &#x27;participante % já é MENOR e não pode ser MOTORISTA&#x27;, NEW.id_participante;
+    ELSIF TG_TABLE_NAME = &#x27;menor&#x27;
+       AND EXISTS (SELECT 1 FROM motorista t WHERE t.id_participante = NEW.id_participante) THEN
+        RAISE EXCEPTION &#x27;participante % já é MOTORISTA e não pode ser MENOR&#x27;, NEW.id_participante;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_motorista_disjunto BEFORE INSERT OR UPDATE ON motorista
+    FOR EACH ROW EXECUTE FUNCTION fn_disjuncao_motorista_menor();
+CREATE TRIGGER tg_menor_disjunto BEFORE INSERT OR UPDATE ON menor
+    FOR EACH ROW EXECUTE FUNCTION fn_disjuncao_motorista_menor();
+
+-- Passo 5: relacionamentos M:N (tabela própria com chave composta) -------
+CREATE TABLE participa (
+    id_participante integer      NOT NULL REFERENCES participante (id_participante),
+    id_viagem       integer      NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    peso            numeric(4,2) NOT NULL DEFAULT 1 CHECK (peso &gt; 0),
+    PRIMARY KEY (id_participante, id_viagem)
+);
+
+CREATE TABLE organiza (
+    id_participante integer NOT NULL REFERENCES participante (id_participante),
+    id_viagem       integer NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    PRIMARY KEY (id_participante, id_viagem)
+);
+
+-- Passo 8 (opção otimizada: tabela única com atributo discriminante) + Passo 4
+CREATE TABLE despesa (
+    id_despesa       integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    descricao        varchar(120)  NOT NULL,
+    valor            numeric(10,2) NOT NULL CHECK (valor &gt; 0),
+    data             date          NOT NULL,
+    tipo_despesa     varchar(12)   NOT NULL
+                     CHECK (tipo_despesa IN (&#x27;hospedagem&#x27;,&#x27;transporte&#x27;,&#x27;alimentacao&#x27;)),
+    -- atributos específicos de HOSPEDAGEM
+    diarias          smallint      CHECK (diarias &gt; 0),
+    estabelecimento  varchar(80),
+    -- atributos específicos de TRANSPORTE
+    meio             varchar(20),
+    trecho_origem    varchar(60),
+    trecho_destino   varchar(60),
+    -- atributo específico de ALIMENTACAO
+    refeicao         varchar(20)   CHECK (refeicao IN (&#x27;cafe_da_manha&#x27;,&#x27;almoco&#x27;,&#x27;jantar&#x27;,&#x27;lanche&#x27;)),
+    -- INCLUI (1:N total) e PAGA (1:N total): FKs no lado N, NOT NULL
+    id_viagem        integer       NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    id_pagador       integer       NOT NULL REFERENCES participante (id_participante),
+    -- Só os atributos da subclasse correspondente podem ser preenchidos
+    CONSTRAINT ck_despesa_subclasse CHECK (
+        (tipo_despesa = &#x27;hospedagem&#x27;
+            AND diarias IS NOT NULL AND estabelecimento IS NOT NULL
+            AND meio IS NULL AND trecho_origem IS NULL AND trecho_destino IS NULL AND refeicao IS NULL)
+     OR (tipo_despesa = &#x27;transporte&#x27;
+            AND meio IS NOT NULL AND trecho_origem IS NOT NULL AND trecho_destino IS NOT NULL
+            AND diarias IS NULL AND estabelecimento IS NULL AND refeicao IS NULL)
+     OR (tipo_despesa = &#x27;alimentacao&#x27;
+            AND refeicao IS NOT NULL
+            AND diarias IS NULL AND estabelecimento IS NULL
+            AND meio IS NULL AND trecho_origem IS NULL AND trecho_destino IS NULL)
+    )
+);
+
+CREATE TABLE divide_com (
+    id_despesa      integer       NOT NULL REFERENCES despesa (id_despesa) ON DELETE CASCADE,
+    id_participante integer       NOT NULL REFERENCES participante (id_participante),
+    valor_devido    numeric(10,2) NOT NULL CHECK (valor_devido &gt;= 0),
+    PRIMARY KEY (id_despesa, id_participante)
+);
+
+-- Passo 7: relacionamento ternário ACERTO (devedor, credor, viagem) ------
+CREATE TABLE acerto (
+    id_devedor integer       NOT NULL REFERENCES participante (id_participante),
+    id_credor  integer       NOT NULL REFERENCES participante (id_participante),
+    id_viagem  integer       NOT NULL REFERENCES viagem (id_viagem) ON DELETE CASCADE,
+    valor      numeric(10,2) NOT NULL CHECK (valor &gt; 0),
+    data       date          NOT NULL,
+    PRIMARY KEY (id_devedor, id_credor, id_viagem),
+    CONSTRAINT ck_acerto_pessoas_distintas CHECK (id_devedor &lt;&gt; id_credor)
+);</code></pre>
+</details>
+<details class="fold"><summary>Dados de exemplo</summary>
+<pre><code>-- Dados de exemplo (esquema ferias). Somas conferíveis à mão.
+SET search_path = ferias;
+
+INSERT INTO destino (cidade, pais, moeda) VALUES
+ (&#x27;Fernando de Noronha&#x27;, &#x27;Brasil&#x27;, &#x27;BRL&#x27;),   -- id 1
+ (&#x27;Santarém&#x27;,            &#x27;Brasil&#x27;, &#x27;BRL&#x27;);   -- id 2
+INSERT INTO destino_perfil_social VALUES
+ (1, &#x27;instagram&#x27;, &#x27;visitnoronha_demo&#x27;),
+ (2, &#x27;instagram&#x27;, &#x27;santarem_turismo_demo&#x27;);
+
+INSERT INTO viagem (titulo, data_inicio, data_fim, id_destino) VALUES
+ (&#x27;Fernando de Noronha&#x27;, &#x27;2027-01-10&#x27;, &#x27;2027-01-15&#x27;, 1),   -- id 1
+ (&#x27;Alter do Chão&#x27;,       &#x27;2027-07-02&#x27;, &#x27;2027-07-05&#x27;, 2);   -- id 2
+INSERT INTO viagem_perfil_social VALUES
+ (1, &#x27;instagram&#x27;, &#x27;ferias_noronha_2027&#x27;);
+
+INSERT INTO orcamento (valor_limite, data_definicao, id_viagem) VALUES
+ (15000.00, &#x27;2026-10-05&#x27;, 1),
+ ( 2500.00, &#x27;2027-05-20&#x27;, 2);
+
+INSERT INTO atividade (id_viagem, ordem, titulo, local, data_hora) VALUES
+ (1, 1, &#x27;Trilha do Atalaia&#x27;,        &#x27;Praia do Atalaia&#x27;,   &#x27;2027-01-11 08:00&#x27;),
+ (1, 2, &#x27;Mergulho na Baía dos Porcos&#x27;, &#x27;Baía dos Porcos&#x27;, &#x27;2027-01-12 09:30&#x27;),
+ (1, 3, &#x27;Pôr do sol no Forte&#x27;,      &#x27;Forte dos Remédios&#x27;, &#x27;2027-01-13 17:00&#x27;);
+
+-- Participantes (ids 1..5); Ana convidou Bruno, Carla e Diego; Bruno convidou Eduardo
+INSERT INTO participante (nome, sobrenome, email, data_nasc, id_convidante) VALUES
+ (&#x27;Ana&#x27;,    &#x27;Lima&#x27;,   &#x27;ana.lima@exemplo.com&#x27;,    &#x27;1985-03-12&#x27;, NULL),  -- 1
+ (&#x27;Bruno&#x27;,  &#x27;Souza&#x27;,  &#x27;bruno.souza@exemplo.com&#x27;, &#x27;1983-07-30&#x27;, 1),     -- 2
+ (&#x27;Carla&#x27;,  &#x27;Mendes&#x27;, &#x27;carla.mendes@exemplo.com&#x27;,&#x27;1990-11-05&#x27;, 1),     -- 3
+ (&#x27;Diego&#x27;,  &#x27;Lima&#x27;,   &#x27;diego.lima@exemplo.com&#x27;,  &#x27;2012-08-14&#x27;, 1),     -- 4 (menor)
+ (&#x27;Eduardo&#x27;,&#x27;Reis&#x27;,   &#x27;eduardo.reis@exemplo.com&#x27;,&#x27;1988-01-22&#x27;, 2);     -- 5
+
+INSERT INTO participante_telefone VALUES
+ (1, &#x27;+55 92 99111-0001&#x27;), (1, &#x27;+55 92 3232-0001&#x27;),
+ (2, &#x27;+55 92 99111-0002&#x27;),
+ (3, &#x27;+55 92 99111-0003&#x27;),
+ (5, &#x27;+55 92 99111-0005&#x27;);
+INSERT INTO participante_perfil_social VALUES
+ (1, &#x27;instagram&#x27;, &#x27;ana.lima&#x27;),
+ (3, &#x27;instagram&#x27;, &#x27;carla.mendes&#x27;), (3, &#x27;x&#x27;, &#x27;carlamendes&#x27;);
+
+INSERT INTO motorista VALUES (2, &#x27;01234567890&#x27;, &#x27;B&#x27;);
+INSERT INTO menor VALUES (4, &#x27;termo-autorizacao-2026-0123.pdf&#x27;, 1);
+
+-- Viagem 1: 5 participantes; Diego tem peso 0,5 (paga meia cota)
+INSERT INTO participa (id_participante, id_viagem, peso) VALUES
+ (1,1,1.0),(2,1,1.0),(3,1,1.0),(4,1,0.5),(5,1,1.0),
+ -- Viagem 2: Ana, Carla e Eduardo (os mesmos aparecem nas duas viagens)
+ (1,2,1.0),(3,2,1.0),(5,2,1.0);
+INSERT INTO organiza VALUES (1,1),(2,1),(3,2);
+
+-- Despesas da viagem 1 (ids 1..10) -- total 14.295,00
+INSERT INTO despesa (descricao, valor, data, tipo_despesa, diarias, estabelecimento, meio, trecho_origem, trecho_destino, refeicao, id_viagem, id_pagador) VALUES
+ (&#x27;Pousada, 5 diárias&#x27;,          4500.00, &#x27;2027-01-10&#x27;,&#x27;hospedagem&#x27;, 5,&#x27;Pousada Vila dos Ventos&#x27;,NULL,NULL,NULL,NULL,        1,1),
+ (&#x27;Passagens aéreas&#x27;,            5400.00, &#x27;2026-11-20&#x27;,&#x27;transporte&#x27;, NULL,NULL,&#x27;aviao&#x27;,&#x27;Recife&#x27;,&#x27;Fernando de Noronha&#x27;,NULL,       1,2),
+ (&#x27;Aluguel de buggy&#x27;,            1200.00, &#x27;2027-01-11&#x27;,&#x27;transporte&#x27;, NULL,NULL,&#x27;buggy&#x27;,&#x27;Vila dos Remédios&#x27;,&#x27;Praia do Sancho&#x27;,NULL,1,2),
+ (&#x27;Jantar no Mergulhão&#x27;,          450.00, &#x27;2027-01-10&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;jantar&#x27;,                          1,3),
+ (&#x27;Almoço na Praia do Leão&#x27;,      270.00, &#x27;2027-01-11&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;almoco&#x27;,                          1,5),
+ (&#x27;Café da manhã na pousada&#x27;,     135.00, &#x27;2027-01-12&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;cafe_da_manha&#x27;,                   1,1),
+ (&#x27;Passeio de barco&#x27;,             900.00, &#x27;2027-01-12&#x27;,&#x27;transporte&#x27;, NULL,NULL,&#x27;barco&#x27;,&#x27;Porto de Santo Antônio&#x27;,&#x27;Baía do Sancho&#x27;,NULL,1,3),
+ (&#x27;Jantar de frutos do mar&#x27;,      360.00, &#x27;2027-01-13&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;jantar&#x27;,                          1,1),
+ (&#x27;Noite extra na pousada&#x27;,       900.00, &#x27;2027-01-14&#x27;,&#x27;hospedagem&#x27;, 1,&#x27;Pousada Vila dos Ventos&#x27;,NULL,NULL,NULL,NULL,            1,2),
+ (&#x27;Almoço de despedida&#x27;,          180.00, &#x27;2027-01-15&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;almoco&#x27;,                          1,5);
+
+-- Viagem 2 (ids 11..12) -- total 2.100,00
+INSERT INTO despesa (descricao, valor, data, tipo_despesa, diarias, estabelecimento, meio, trecho_origem, trecho_destino, refeicao, id_viagem, id_pagador) VALUES
+ (&#x27;Pousada, 3 diárias&#x27;,          1800.00, &#x27;2027-07-02&#x27;,&#x27;hospedagem&#x27;, 3,&#x27;Pousada Alter Beach&#x27;,NULL,NULL,NULL,NULL,               2,3),
+ (&#x27;Jantar em Alter do Chão&#x27;,      300.00, &#x27;2027-07-03&#x27;,&#x27;alimentacao&#x27;,NULL,NULL,NULL,NULL,NULL,&#x27;jantar&#x27;,                          2,1);
+
+-- Divisão: por peso (4,5 unidades) nas despesas 1,2,4,5,6,7,9,10; só adultos (4) nas 3 e 8
+INSERT INTO divide_com (id_despesa, id_participante, valor_devido) VALUES
+ (1,1,1000.00),(1,2,1000.00),(1,3,1000.00),(1,4, 500.00),(1,5,1000.00),   -- 4500
+ (2,1,1200.00),(2,2,1200.00),(2,3,1200.00),(2,4, 600.00),(2,5,1200.00),   -- 5400
+ (3,1, 300.00),(3,2, 300.00),(3,3, 300.00),            (3,5, 300.00),     -- 1200
+ (4,1, 100.00),(4,2, 100.00),(4,3, 100.00),(4,4,  50.00),(4,5, 100.00),   -- 450
+ (5,1,  60.00),(5,2,  60.00),(5,3,  60.00),(5,4,  30.00),(5,5,  60.00),   -- 270
+ (6,1,  30.00),(6,2,  30.00),(6,3,  30.00),(6,4,  15.00),(6,5,  30.00),   -- 135
+ (7,1, 200.00),(7,2, 200.00),(7,3, 200.00),(7,4, 100.00),(7,5, 200.00),   -- 900
+ (8,1,  90.00),(8,2,  90.00),(8,3,  90.00),            (8,5,  90.00),     -- 360
+ (9,1, 200.00),(9,2, 200.00),(9,3, 200.00),(9,4, 100.00),(9,5, 200.00),   -- 900
+ (10,1, 40.00),(10,2, 40.00),(10,3, 40.00),(10,4, 20.00),(10,5, 40.00),   -- 180
+ -- viagem 2: três partes iguais
+ (11,1,600.00),(11,3,600.00),(11,5,600.00),
+ (12,1,100.00),(12,3,100.00),(12,5,100.00);
+
+-- Acertos (devedor, credor, viagem, valor, data)
+INSERT INTO acerto VALUES
+ (5, 2, 1, 1500.00, &#x27;2027-01-20&#x27;),
+ (3, 2, 1, 1000.00, &#x27;2027-01-20&#x27;),
+ (4, 1, 1,  400.00, &#x27;2027-01-21&#x27;);</code></pre>
+</details>
+<details class="fold"><summary>Variante: fechando duas lacunas semânticas com chave estrangeira composta</summary>
+<p>Em vez de referenciar <code>participante</code> e <code>viagem</code> separadamente, <code>organiza</code> e <code>despesa</code> referenciam o par em <code>participa</code>.</p>
+<pre><code>-- Variante: chave estrangeira composta para fechar duas lacunas semânticas
+SET search_path = ferias;
+
+-- R7: só organiza a viagem quem participa dela
+CREATE TABLE organiza (
+    id_participante integer NOT NULL,
+    id_viagem       integer NOT NULL,
+    PRIMARY KEY (id_participante, id_viagem),
+    FOREIGN KEY (id_participante, id_viagem)
+        REFERENCES participa (id_participante, id_viagem)
+);
+
+-- R10: o pagador de uma despesa participa da viagem da despesa
+-- (no CREATE TABLE de despesa, em vez de duas chaves estrangeiras simples)
+--   id_viagem  integer NOT NULL,
+--   id_pagador integer NOT NULL,
+--   FOREIGN KEY (id_pagador, id_viagem)
+--       REFERENCES participa (id_participante, id_viagem)</code></pre>
+</details>
+</div></section>
+
+<section class="sec fim" id="s8"><div class="body" style="padding-top:22px"><div class="head" style="padding:0 0 6px"><div class="n">8</div><h2>Conferência e exercício proposto</h2></div>
+<h3>Consultas de verificação</h3>
+<p>As consultas abaixo mostram o esquema funcionando e verificam as lacunas semânticas da seção 6.</p>
+<details class="fold" open><summary>Consultas e resultados</summary>
+<pre><code>-- Consultas de verificação e de uso (esquema ferias)
+SET search_path = ferias;
+
+-- Visão auxiliar: saldo = pagou - deve + acertos feitos (como devedor) - acertos recebidos (como credor)
+CREATE OR REPLACE VIEW v_saldo_viagem AS
+SELECT p.id_viagem, pa.id_participante, pa.nome,
+       COALESCE((SELECT sum(d.valor) FROM despesa d
+                  WHERE d.id_viagem = p.id_viagem AND d.id_pagador = p.id_participante), 0) AS pagou,
+       COALESCE((SELECT sum(dc.valor_devido) FROM divide_com dc JOIN despesa d USING (id_despesa)
+                  WHERE d.id_viagem = p.id_viagem AND dc.id_participante = p.id_participante), 0) AS deve,
+       COALESCE((SELECT sum(a.valor) FROM acerto a
+                  WHERE a.id_viagem = p.id_viagem AND a.id_devedor = p.id_participante), 0) AS acertos_feitos,
+       COALESCE((SELECT sum(a.valor) FROM acerto a
+                  WHERE a.id_viagem = p.id_viagem AND a.id_credor = p.id_participante), 0) AS acertos_recebidos
+FROM participa p JOIN participante pa USING (id_participante);
+
+-- (1) Participantes com idade derivada e telefones
+SELECT p.id_participante, p.nome, p.sobrenome, p.idade,
+       COALESCE(string_agg(t.telefone, &#x27;, &#x27; ORDER BY t.telefone), &#x27;(sem telefone)&#x27;) AS telefones
+FROM v_participante p LEFT JOIN participante_telefone t USING (id_participante)
+GROUP BY p.id_participante, p.nome, p.sobrenome, p.idade
+ORDER BY p.id_participante;
+
+-- (2) Total gasto por viagem
+SELECT v.id_viagem, v.titulo, sum(d.valor) AS total_gasto
+FROM viagem v JOIN despesa d USING (id_viagem)
+GROUP BY v.id_viagem, v.titulo ORDER BY v.id_viagem;
+
+-- (3) Saldo de cada participante em cada viagem (soma por viagem deve dar zero)
+SELECT id_viagem, nome, pagou, deve, acertos_feitos, acertos_recebidos,
+       pagou - deve + acertos_feitos - acertos_recebidos AS saldo
+FROM v_saldo_viagem ORDER BY id_viagem, id_participante;
+
+-- (3b) Conferência: soma dos saldos por viagem
+SELECT id_viagem, sum(pagou - deve + acertos_feitos - acertos_recebidos) AS soma_saldos
+FROM v_saldo_viagem GROUP BY id_viagem ORDER BY id_viagem;
+
+-- (4) Quem deve e quem tem a receber (forma simplificada), viagem 1
+SELECT nome,
+       CASE WHEN s &gt; 0 THEN &#x27;tem a receber&#x27; ELSE &#x27;deve pagar&#x27; END AS situacao,
+       abs(s) AS valor
+FROM (SELECT nome, pagou - deve + acertos_feitos - acertos_recebidos AS s
+      FROM v_saldo_viagem WHERE id_viagem = 1) x
+WHERE s &lt;&gt; 0 ORDER BY s DESC;
+
+-- (5) Despesas de hospedagem com seus atributos específicos
+SELECT id_despesa, id_viagem, descricao, valor, diarias, estabelecimento
+FROM despesa WHERE tipo_despesa = &#x27;hospedagem&#x27; ORDER BY id_despesa;
+
+-- (6) Verificação: organizadores que não constam em PARTICIPA da mesma viagem (esperado: 0 linhas)
+SELECT o.id_participante, o.id_viagem
+FROM organiza o
+WHERE NOT EXISTS (SELECT 1 FROM participa p
+                  WHERE p.id_participante = o.id_participante AND p.id_viagem = o.id_viagem);
+
+-- (7) Verificação: despesas cujo pagador não participa da viagem da despesa (esperado: 0 linhas)
+SELECT d.id_despesa, d.id_viagem, d.id_pagador
+FROM despesa d
+WHERE NOT EXISTS (SELECT 1 FROM participa p
+                  WHERE p.id_participante = d.id_pagador AND p.id_viagem = d.id_viagem);
+
+-- (8) Perfis sociais da viagem 1 e do seu destino
+SELECT &#x27;viagem&#x27; AS origem, rede, usuario FROM viagem_perfil_social WHERE id_viagem = 1
+UNION ALL
+SELECT &#x27;destino&#x27;, dps.rede, dps.usuario
+FROM viagem v JOIN destino_perfil_social dps USING (id_destino) WHERE v.id_viagem = 1;
+
+-- (9) Verificação: despesas cuja divisão não soma o valor da despesa (esperado: 0 linhas)
+SELECT d.id_despesa, d.valor, COALESCE(sum(dc.valor_devido), 0) AS soma_divisao
+FROM despesa d LEFT JOIN divide_com dc USING (id_despesa)
+GROUP BY d.id_despesa, d.valor
+HAVING d.valor &lt;&gt; COALESCE(sum(dc.valor_devido), 0);
+
+-- (10) Verificação: participantes que são MOTORISTA e MENOR ao mesmo tempo (esperado: 0 linhas)
+SELECT id_participante FROM motorista INTERSECT SELECT id_participante FROM menor;
+
+-- (11) Demonstração: as verificações (6), (7) e a disjunção detectam/barram dados incoerentes
+BEGIN;
+INSERT INTO organiza VALUES (2, 2);                       -- Bruno organiza a viagem 2 sem participar
+INSERT INTO despesa (descricao, valor, data, tipo_despesa, refeicao, id_viagem, id_pagador)
+VALUES (&#x27;Lanche pago por quem não participa&#x27;, 50.00, &#x27;2027-07-03&#x27;, &#x27;alimentacao&#x27;, &#x27;lanche&#x27;, 2, 2);
+SELECT &#x27;organizador fora de PARTICIPA&#x27; AS problema, o.id_participante, o.id_viagem
+FROM organiza o WHERE NOT EXISTS (SELECT 1 FROM participa p
+     WHERE p.id_participante = o.id_participante AND p.id_viagem = o.id_viagem)
+UNION ALL
+SELECT &#x27;pagador fora de PARTICIPA&#x27;, d.id_pagador, d.id_viagem
+FROM despesa d WHERE NOT EXISTS (SELECT 1 FROM participa p
+     WHERE p.id_participante = d.id_pagador AND p.id_viagem = d.id_viagem);
+ROLLBACK;
+
+-- (12) Demonstração: o gatilho barra um MENOR que também seria MOTORISTA, e o CHECK barra atributo de outra subclasse
+DO $$
+BEGIN
+    BEGIN
+        INSERT INTO motorista VALUES (4, &#x27;99999999999&#x27;, &#x27;B&#x27;);
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE &#x27;gatilho barrou: %&#x27;, SQLERRM;
+    END;
+    BEGIN
+        INSERT INTO despesa (descricao, valor, data, tipo_despesa, diarias, refeicao, id_viagem, id_pagador)
+        VALUES (&#x27;hospedagem com refeição&#x27;, 10, &#x27;2027-01-10&#x27;, &#x27;hospedagem&#x27;, 1, &#x27;jantar&#x27;, 1, 1);
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE &#x27;CHECK barrou: %&#x27;, SQLERRM;
+    END;
+END $$;</code></pre>
+</details>
+<details class="fold"><summary>Saída real das consultas (PostgreSQL 16)</summary>
+<pre><code>SET
+CREATE VIEW
+ id_participante |  nome   | sobrenome | idade |              telefones              
+-----------------+---------+-----------+-------+-------------------------------------
+               1 | Ana     | Lima      |    41 | +55 92 3232-0001, +55 92 99111-0001
+               2 | Bruno   | Souza     |    43 | +55 92 99111-0002
+               3 | Carla   | Mendes    |    36 | +55 92 99111-0003
+               4 | Diego   | Lima      |    14 | (sem telefone)
+               5 | Eduardo | Reis      |    38 | +55 92 99111-0005
+(5 rows)
+
+ id_viagem |       titulo        | total_gasto 
+-----------+---------------------+-------------
+         1 | Fernando de Noronha |    14295.00
+         2 | Alter do Chão       |     2100.00
+(2 rows)
+
+ id_viagem |  nome   |  pagou  |  deve   | acertos_feitos | acertos_recebidos |  saldo   
+-----------+---------+---------+---------+----------------+-------------------+----------
+         1 | Ana     | 4995.00 | 3220.00 |              0 |            400.00 |  1375.00
+         1 | Bruno   | 7500.00 | 3220.00 |              0 |           2500.00 |  1780.00
+         1 | Carla   | 1350.00 | 3220.00 |        1000.00 |                 0 |  -870.00
+         1 | Diego   |       0 | 1415.00 |         400.00 |                 0 | -1015.00
+         1 | Eduardo |  450.00 | 3220.00 |        1500.00 |                 0 | -1270.00
+         2 | Ana     |  300.00 |  700.00 |              0 |                 0 |  -400.00
+         2 | Carla   | 1800.00 |  700.00 |              0 |                 0 |  1100.00
+         2 | Eduardo |       0 |  700.00 |              0 |                 0 |  -700.00
+(8 rows)
+
+ id_viagem | soma_saldos 
+-----------+-------------
+         1 |        0.00
+         2 |        0.00
+(2 rows)
+
+  nome   |   situacao    |  valor  
+---------+---------------+---------
+ Bruno   | tem a receber | 1780.00
+ Ana     | tem a receber | 1375.00
+ Carla   | deve pagar    |  870.00
+ Diego   | deve pagar    | 1015.00
+ Eduardo | deve pagar    | 1270.00
+(5 rows)
+
+ id_despesa | id_viagem |       descricao        |  valor  | diarias |     estabelecimento     
+------------+-----------+------------------------+---------+---------+-------------------------
+          1 |         1 | Pousada, 5 diárias     | 4500.00 |       5 | Pousada Vila dos Ventos
+          9 |         1 | Noite extra na pousada |  900.00 |       1 | Pousada Vila dos Ventos
+         11 |         2 | Pousada, 3 diárias     | 1800.00 |       3 | Pousada Alter Beach
+(3 rows)
+
+ id_participante | id_viagem 
+-----------------+-----------
+(0 rows)
+
+ id_despesa | id_viagem | id_pagador 
+------------+-----------+------------
+(0 rows)
+
+ origem  |   rede    |       usuario       
+---------+-----------+---------------------
+ viagem  | instagram | ferias_noronha_2027
+ destino | instagram | visitnoronha_demo
+(2 rows)
+
+ id_despesa | valor | soma_divisao 
+------------+-------+--------------
+(0 rows)
+
+ id_participante 
+-----------------
+(0 rows)
+
+BEGIN
+INSERT 0 1
+INSERT 0 1
+           problema            | id_participante | id_viagem 
+-------------------------------+-----------------+-----------
+ organizador fora de PARTICIPA |               2 |         2
+ pagador fora de PARTICIPA     |               2 |         2
+(2 rows)
+
+ROLLBACK
+NOTICE:  gatilho barrou: participante 4 já é MENOR e não pode ser MOTORISTA
+NOTICE:  CHECK barrou: new row for relation &quot;despesa&quot; violates check constraint &quot;ck_despesa_subclasse&quot;
+DO</code></pre>
+<p><b>Conferência à mão, viagem 1 (Fernando de Noronha).</b> Total das dez despesas: R$ 14.295,00. Com o peso de Diego em 0,5, a soma dos pesos é 4,5, e os quatro adultos devem R$ 3.220,00 cada, enquanto Diego deve R$ 1.415,00. Antes dos acertos, os saldos são +1.775 (Ana), +4.280 (Bruno), −1.870 (Carla), −1.415 (Diego) e −2.770 (Eduardo), que somam zero. Os três acertos (R$ 1.500 de Eduardo a Bruno, R$ 1.000 de Carla a Bruno e R$ 400 de Diego a Ana) levam aos saldos finais da consulta 3.</p>
+<p>O saldo é calculado como <i>pagou − deve + acertos feitos − acertos recebidos</i>: quem acerta uma dívida aumenta o saldo, e quem recebe o acerto o diminui.</p>
+</details>
+
+<h3>Exercício proposto: adoção de animais</h3>
+<p>O mesmo roteiro serve para outro domínio. O enunciado a seguir não tem resolução neste playbook.</p>
+<ol>
+<li>Um abrigo de animais é identificado por código e tem nome, endereço e telefones (vários). Cada abrigo tem baias numeradas, e a numeração recomeça em cada abrigo.</li>
+<li>Cada animal tem identificador, nome, data de nascimento aproximada, porte e as vacinas recebidas (nome da vacina e data de aplicação, várias por animal).</li>
+<li>Os animais são cães ou gatos, e não há outras espécies. Para cães interessa o nível de energia e se vive bem com crianças; para gatos, se tem teste de FIV/FeLV e se é castrado.</li>
+<li>Cada animal vive em uma baia, e uma baia abriga no máximo um animal por vez.</li>
+<li>Os adotantes têm CPF, nome, e-mail e endereço (rua, número, bairro e cidade). Um adotante pode adotar vários animais, e um animal já foi adotado por vários adotantes ao longo do tempo, caso seja devolvido. Cada adoção registra a data.</li>
+<li>Uma visita é a combinação de um adotante, um animal e um voluntário que acompanhou o encontro, com data e observações.</li>
+<li>Os voluntários têm matrícula e nome, e cuidam de vários animais; cada animal é cuidado por vários voluntários.</li>
+</ol>
+<p><b>Tarefas.</b> (a) Levantar entidades, atributos e relacionamentos e desenhar o esquema EER na notação do curso, indicando restrições de participação e de cardinalidade. (b) Classificar a hierarquia de animais (total ou parcial, disjunta ou sobreposta). (c) Mapear para o esquema relacional, passo a passo, anotando o passo usado em cada relação. (d) Listar as lacunas semânticas. (e) Escrever o script SQL de criação.</p>
+</div></section>
+
+</main>
+<footer>
+<p>Fontes: slides das Aulas 19 a 22 de Bancos de Dados I (IComp/UFAM, 2026/2). Livro-texto indicado na Aula 20: Elmasri &amp; Navathe, <i>Fundamentals of Database Systems</i>, 7ª edição, capítulo 3. Os esquemas deste playbook foram desenhados na notação desse livro, como nas aulas.</p>
+</footer>
+<div id="lb"><span class="x">×</span><div class="box"></div></div>
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  function prog(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight);bar.style.width=(p*100)+'%';}
+  window.addEventListener('scroll',prog,{passive:true});prog();
+  var links=[].slice.call(document.querySelectorAll('nav.top a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){var y=window.scrollY+120,cur=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+  var lb=document.getElementById('lb'),box=lb.querySelector('.box');
+  document.querySelectorAll('figure .fig').forEach(function(f){f.addEventListener('click',function(){
+    var s=f.querySelector('svg').cloneNode(true);
+    var vb=s.getAttribute('viewBox').split(' ');
+    s.removeAttribute('style');s.setAttribute('width',Math.round(parseFloat(vb[2])*1.0));s.setAttribute('height',Math.round(parseFloat(vb[3])*1.0));
+    box.innerHTML='';box.appendChild(s);lb.classList.add('on');});});
+  lb.addEventListener('click',function(e){if(e.target===lb||e.target.className==='x'){lb.classList.remove('on');}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
+  document.querySelectorAll('pre').forEach(function(p){
+    var b=document.createElement('button');b.className='cp';b.textContent='copiar';
+    b.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){b.textContent='copiado';setTimeout(function(){b.textContent='copiar'},1400);});};
+    p.appendChild(b);});
+})();
+</script>
+</body>
+</html>
